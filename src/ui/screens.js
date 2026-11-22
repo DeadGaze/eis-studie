@@ -1,0 +1,364 @@
+// One render function per flow screen. Screens only build DOM and report
+// user actions through ctx callbacks; all decisions live in src/logic/flow.js.
+import { TEXTS } from '../texts.de.js';
+import { h } from './dom.js';
+import { parseMarkup } from './markup.js';
+import { repeatsLeft } from '../logic/flow.js';
+
+/** Index in TEXTS.intro right after the task list ("2. Zählen Sie ..."). */
+export const INTRO_TASKS_END = 5;
+
+/** Render parseMarkup blocks as DOM (text via textContent only). */
+function markupBlocks(text) {
+  return parseMarkup(text).map((b) => {
+    if (b.type === 'ul') return h('ul', {}, b.items.map((i) => h('li', {}, i)));
+    if (b.type === 'ol') return h('ol', { start: b.start }, b.items.map((i) => h('li', {}, i)));
+    return h(b.type, {}, b.text);
+  });
+}
+
+const nextButton = (onclick, label = TEXTS.next) => h('button', { type: 'button', class: 'primary', onclick }, label);
+
+/** Keep a button disabled for the minimum display time (the flow also ignores early events). */
+function enableAfter(button, ms) {
+  button.disabled = true;
+  setTimeout(() => { button.disabled = false; }, ms);
+  return button;
+}
+
+function textBlock(text) {
+  return String(text).split(/\n{2,}/).map((p) => h('p', {}, p));
+}
+
+/** Download and copy buttons for the current session's result files. */
+function resultActions(ctx, downloadLabel = TEXTS.downloadFiles) {
+  const status = h('p', { class: 'muted', role: 'status' });
+  return h('div', {},
+    h('div', { class: 'actions' },
+      h('button', { type: 'button', onclick: () => ctx.downloadResults() }, downloadLabel),
+      h('button', {
+        type: 'button',
+        class: 'primary',
+        onclick: async () => {
+          status.textContent = (await ctx.copyResults()) ? TEXTS.copied : TEXTS.copyFailed;
+        },
+      }, TEXTS.copyResult)),
+    status);
+}
+
+function recoveryNotice(ctx) {
+  if (!ctx.unfinished.length) return null;
+  return h('div', { class: 'notice' },
+    h('p', {}, TEXTS.recoveryNotice),
+    ctx.unfinished.map((s) => h('button', {
+      type: 'button', onclick: () => ctx.downloadSession(s),
+    }, TEXTS.recoveryButton(s.startedAt))));
+}
+
+/** Warning and "Trotzdem neu starten" when this ID has an aborted session (SPEC §2). */
+function restartNotice(ctx, check) {
+  if (!ctx.restartRequired()) return null;
+  check.disabled = true;
+  const button = h('button', {
+    type: 'button',
+    class: 'danger',
+    id: 'restart-button',
+    onclick: () => {
+      ctx.onRestart();
+      button.disabled = true;
+      check.disabled = false;
+    },
+  }, TEXTS.restartButton);
+  return h('div', { class: 'notice restart-warning' },
+    h('p', { class: 'warning' }, TEXTS.restartWarning),
+    button);
+}
+
+function consent(_step, ctx) {
+  // Not pre-checked; "Weiter" stays disabled until the box is ticked. With an
+  // aborted session the box itself stays disabled until "Trotzdem neu starten".
+  const check = h('input', { type: 'checkbox', id: 'consent-check' });
+  const next = h('button', {
+    type: 'button',
+    class: 'primary',
+    disabled: true,
+    onclick: () => {
+      if (!check.checked || !ctx.onConsent()) return;
+      ctx.dispatch({ type: 'CONSENT', agreed: true });
+    },
+  }, TEXTS.next);
+  check.addEventListener('change', () => { next.disabled = !check.checked; });
+  return h('section', { class: 'screen' },
+    ctx.touchWarning ? h('p', { class: 'warning' }, TEXTS.screenRequirements) : null,
+    recoveryNotice(ctx),
+    restartNotice(ctx, check),
+    h('h1', {}, TEXTS.consentTitle),
+    h('p', { class: 'participant-id' }, TEXTS.participantId(ctx.participantId)),
+    h('div', { class: 'consent-text' }, markupBlocks(TEXTS.consentText)),
+    h('p', { class: 'consent-check' }, check, ' ', h('label', { for: 'consent-check' }, TEXTS.consentCheckbox)),
+    h('p', { class: 'muted' }, TEXTS.consentNoParticipation),
+    h('div', { class: 'actions' }, next));
+}
+
+function field(def) {
+  const id = `f_${def.key}`;
+  let input;
+  if (def.type === 'select') {
+    input = h('select', { id, name: def.key, required: true },
+      h('option', { value: '' }, '–'),
+      def.options.map((o) => h('option', { value: o }, o)));
+  } else if (def.type === 'number_or_unknown') {
+    // A number, or the box "weiß ich nicht"; one of the two is required.
+    const number = h('input', {
+      id, name: def.key, required: true, type: 'number', min: def.min, max: def.max, step: def.step, autocomplete: 'off',
+    });
+    const unknownId = `${id}_unknown`;
+    const unknown = h('input', { type: 'checkbox', id: unknownId, name: `${def.key}__unknown` });
+    unknown.addEventListener('change', () => {
+      number.disabled = unknown.checked;
+      number.required = !unknown.checked;
+      if (unknown.checked) number.value = '';
+    });
+    input = h('span', { class: 'number-or-unknown' },
+      number, ' ', unknown, ' ', h('label', { for: unknownId }, TEXTS.unknownAnswer));
+  } else {
+    input = h('input', {
+      id,
+      name: def.key,
+      required: true,
+      type: def.type === 'number' ? 'number' : 'text',
+      min: def.min,
+      max: def.max,
+      step: def.step,
+      autocomplete: 'off',
+    });
+  }
+  return h('div', { class: 'field' }, h('label', { for: id }, def.label), input);
+}
+
+function demographics(_step, ctx) {
+  const form = h('form', { class: 'form' },
+    TEXTS.demographics.map(field),
+    h('div', { class: 'actions' }, h('button', { type: 'submit', class: 'primary' }, TEXTS.next)));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = {};
+    for (const def of TEXTS.demographics) {
+      const unknown = def.type === 'number_or_unknown' && form.elements[`${def.key}__unknown`].checked;
+      data[def.key] = unknown ? TEXTS.unknownAnswer : form.elements[def.key].value;
+    }
+    ctx.onDemographics(data);
+    ctx.dispatch({ type: 'NEXT' });
+  });
+  return h('section', { class: 'screen' }, h('h1', {}, TEXTS.demographicsTitle), form);
+}
+
+function intro(_step, ctx) {
+  return h('section', { class: 'screen' },
+    h('h1', {}, TEXTS.introTitle),
+    // Intro lines up to the task list, then counting rule and still image,
+    // then the rest (SPEC §2). INTRO_TASKS_END = index after "2. Zählen Sie ...".
+    TEXTS.intro.slice(0, INTRO_TASKS_END).map((line) => h('p', {}, line)),
+    h('p', {}, TEXTS.countingRule),
+    h('p', {}, TEXTS.tpExampleText),
+    ctx.tpExampleUrl
+      ? h('img', { class: 'tp-example', src: ctx.tpExampleUrl, alt: TEXTS.tpExampleAlt })
+      : h('p', { class: 'warning tp-example-missing', role: 'img', 'aria-label': TEXTS.tpExampleAlt }, TEXTS.tpExampleMissing),
+    TEXTS.intro.slice(INTRO_TASKS_END).map((line) => h('p', {}, line)),
+    h('div', { class: 'actions' }, nextButton(() => ctx.dispatch({ type: 'NEXT' }))));
+}
+
+function fullscreen(_step, ctx) {
+  const msg = h('p', { class: 'warning', hidden: true }, TEXTS.fullscreenFailed);
+  return h('section', { class: 'screen' },
+    h('p', {}, TEXTS.fullscreenText),
+    msg,
+    h('div', { class: 'actions' },
+      h('button', {
+        type: 'button',
+        class: 'primary',
+        onclick: async () => {
+          msg.hidden = true;
+          if (!(await ctx.enterFullscreen())) msg.hidden = false;
+        },
+      }, TEXTS.fullscreenButton)));
+}
+
+function loading(_step, ctx) {
+  const bar = h('progress', { max: 1, value: 0 });
+  ctx.onProgress((fraction) => { bar.value = fraction; });
+  return h('section', { class: 'screen center' }, h('p', {}, TEXTS.loading), bar);
+}
+
+function blockHint(step, ctx) {
+  const side = TEXTS.positionSide(step.position);
+  const text = step.positionChanged ? TEXTS.blockHintSwitch(side) : TEXTS.blockHintFirst(side);
+  return h('section', { class: 'screen' },
+    textBlock(text),
+    h('div', { class: 'actions' }, enableAfter(nextButton(() => ctx.dispatch({ type: 'NEXT' })), ctx.minScreenMs)));
+}
+
+function practiceFeedback(step, ctx) {
+  const fb = ctx.lastPracticeFeedback();
+  const left = repeatsLeft(ctx.state);
+  const isLast = step.practiceNr >= step.practiceCount;
+  // Repeat is optional ("Übungsclip wiederholen"), "Weiter" continues. Both
+  // wait for MIN_SCREEN_MS like the other guarded screens.
+  const buttons = h('div', { class: 'actions center' },
+    left > 0
+      ? enableAfter(h('button', {
+        type: 'button', onclick: () => ctx.dispatch({ type: 'REPEAT' }),
+      }, TEXTS.practiceRetryButton), ctx.minScreenMs)
+      : null,
+    enableAfter(nextButton(() => ctx.dispatch({ type: 'NEXT' })), ctx.minScreenMs));
+  return h('section', { class: 'screen center' },
+    fb ? h('p', { class: 'announce-small' }, TEXTS.practiceFeedback(fb.minionFarbe, fb.minionSoll, fb.iconErkannt)) : null,
+    left > 0 ? h('p', {}, TEXTS.practiceRepeatHint(left)) : null,
+    h('p', {}, isLast ? TEXTS.practiceFeedbackNext : TEXTS.practiceFeedbackNextPractice),
+    buttons);
+}
+
+function announce(step, ctx) {
+  return h('section', { class: 'screen center' },
+    step.trialNr === 0 ? h('p', { class: 'muted' }, TEXTS.practiceLabel) : null,
+    // Short focus hint before each practice clip (SPEC §2): clip 1 icon, clip 2 counting.
+    step.trialNr === 0 ? h('p', { class: 'practice-hint' }, TEXTS.practiceHint(step.practiceNr)) : null,
+    h('p', { class: 'announce' },
+      `${TEXTS.announceBefore} `,
+      h('strong', { class: `color-${step.clip.minion_farbe}` }, TEXTS.announceColor(step.clip.minion_farbe)),
+      ` ${TEXTS.announceAfter}`),
+    h('p', { class: 'announce-hint' }, TEXTS.announceTpHint),
+    h('p', { class: 'muted' }, TEXTS.announceStart),
+    h('div', { class: 'actions center' },
+      enableAfter(h('button', {
+        type: 'button', class: 'primary', onclick: () => ctx.dispatch({ type: 'START' }),
+      }, TEXTS.startButton), ctx.minScreenMs)));
+}
+
+function clip(_step, ctx) {
+  return h('section', { class: 'stage' }, ctx.video, ctx.countdownEl);
+}
+
+function minion(step, ctx) {
+  const input = h('input', {
+    id: 'minion', type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: 3, class: 'number',
+  });
+  const form = h('form', { class: 'form center' },
+    h('label', { for: 'minion' }, TEXTS.minionQuestion(step.clip.minion_farbe)),
+    input,
+    ctx.state.inputError ? h('p', { class: 'warning' }, TEXTS.minionInvalid) : null,
+    h('div', { class: 'actions center' }, h('button', { type: 'submit', class: 'primary' }, TEXTS.next)));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    ctx.onMinionAnswer(input.value);
+  });
+  ctx.focus(input);
+  return h('section', { class: 'screen center' }, form);
+}
+
+function tlx(step, ctx) {
+  const t = TEXTS.tlx;
+  const touched = new Set();
+  const warning = h('p', { class: 'warning', hidden: true }, t.incomplete);
+  const rows = t.scales.map((scale) => {
+    const id = `tlx_${scale.key}`;
+    // No visible default position: the thumb appears after the first interaction.
+    const range = h('input', {
+      id, name: scale.key, type: 'range', min: 0, max: 100, step: 5, value: 50, class: 'untouched',
+    });
+    const mark = () => { touched.add(scale.key); range.classList.remove('untouched'); };
+    range.addEventListener('input', mark);
+    range.addEventListener('pointerdown', mark);
+    return h('div', { class: 'tlx-row' },
+      h('label', { for: id }, scale.label),
+      h('p', { class: 'muted tlx-description' }, scale.description),
+      scale.note ? h('p', { class: 'warning tlx-note' }, scale.note) : null,
+      h('div', { class: 'tlx-scale' },
+        h('span', { class: 'muted' }, scale.low), range, h('span', { class: 'muted' }, scale.high)));
+  });
+  const form = h('form', { class: 'form' }, textBlock(t.instruction), rows, warning,
+    h('p', { class: 'muted source' }, t.source),
+    h('div', { class: 'actions' }, h('button', { type: 'submit', class: 'primary' }, TEXTS.next)));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (touched.size < t.scales.length) {
+      warning.hidden = false;
+      return;
+    }
+    const values = Object.fromEntries(t.scales.map((s) => [s.key, Number(form.elements[s.key].value)]));
+    ctx.onTlx(step.block, values);
+    ctx.dispatch({ type: 'NEXT' });
+  });
+  return h('section', { class: 'screen' }, h('h1', {}, TEXTS.tlxTitle(step.block)), form);
+}
+
+function openQuestion(_step, ctx) {
+  const area = h('textarea', { id: 'open', rows: 6 });
+  const form = h('form', { class: 'form' },
+    h('label', { for: 'open' }, TEXTS.openQuestion), area,
+    h('div', { class: 'actions' }, h('button', { type: 'submit', class: 'primary' }, TEXTS.next)));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    ctx.onOpenAnswer(area.value);
+    ctx.dispatch({ type: 'NEXT' });
+  });
+  return h('section', { class: 'screen' }, form);
+}
+
+function done(_step, ctx) {
+  const deleteStatus = h('p', { class: 'muted', role: 'status' });
+  const deleteButton = h('button', {
+    type: 'button',
+    class: 'danger',
+    onclick: () => {
+      const ok = ctx.deleteLocal();
+      deleteStatus.textContent = ok ? TEXTS.deletedLocal : TEXTS.deleteLocalFailed;
+      if (ok) deleteButton.disabled = true;
+    },
+  }, TEXTS.deleteLocal);
+  return h('section', { class: 'screen' },
+    TEXTS.doneText(ctx.participantId, ctx.studyEmail, ctx.studyDiscord).map((p) => h('p', {}, p)),
+    resultActions(ctx),
+    h('div', { class: 'actions' }, deleteButton),
+    deleteStatus);
+}
+
+function error(step, ctx) {
+  const messages = {
+    browser: TEXTS.errorBrowser,
+    too_small: TEXTS.screenRequirements,
+    load_failed: TEXTS.errorLoadFailed,
+    clip_failed: TEXTS.errorClipFailed,
+  };
+  return h('section', { class: 'screen' },
+    h('h1', { class: 'error' }, TEXTS.errorStoppedTitle),
+    h('p', {}, messages[step.reason] ?? step.reason),
+    step.physical ? h('p', { class: 'muted' }, TEXTS.measuredSize(step.physical.width, step.physical.height)) : null,
+    step.message ? h('p', { class: 'muted' }, step.message) : null,
+    h('p', {}, TEXTS.errorContact(ctx.studyEmail, ctx.studyDiscord)),
+    ctx.hasData() ? resultActions(ctx, TEXTS.downloadFilesFirst) : null);
+}
+
+const SCREENS = {
+  consent,
+  demographics,
+  intro,
+  fullscreen,
+  loading,
+  block_hint: blockHint,
+  practice_feedback: practiceFeedback,
+  announce,
+  clip,
+  minion,
+  tlx,
+  open_question: openQuestion,
+  done,
+  error,
+};
+
+/** Build the DOM for a step. */
+export function renderScreen(step, ctx) {
+  const render = SCREENS[step.screen];
+  if (!render) throw new Error(`no screen for ${step.screen}`);
+  return render(step, ctx);
+}

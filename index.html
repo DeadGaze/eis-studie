@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <meta name="referrer" content="no-referrer">
+  <title>Studie</title>
+  <link rel="stylesheet" href="src/style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <main id="app">
+    <noscript>Diese Studie benötigt JavaScript.</noscript>
+  </main>
+  <script>
+    // Classic (non-module) script: ES modules do not load under file://,
+    // so src/main.js never runs there. Show a message instead (SPEC §8).
+    if (location.protocol === 'file:') {
+      var app = document.getElementById('app');
+      var h1 = document.createElement('h1');
+      h1.textContent = 'Die Studie kann nicht gestartet werden';
+      var p = document.createElement('p');
+      p.textContent = 'Bitte die Studie über einen Webserver öffnen, nicht als lokale Datei.';
+      app.replaceChildren(h1, p);
+    }
+  </script>
+</body>
+</html>
