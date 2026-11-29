@@ -71,6 +71,12 @@ export function fragebogenEntries(session, demographicKeys) {
     for (const key of TLX_KEYS) entries.push([`tlx_b${block}_${key}`, values[key] ?? null]);
   }
   entries.push(['offene_antwort', session.openAnswer ?? null]);
+  // Preference from the closing question: R / L (same spelling as the position
+  // column) or "gleich" (no difference). Empty if the session ended before it.
+  entries.push(['praef_position', session.praefPosition ?? null]);
+  // Order in which the options were shown: "R-L" or "L-R" ("kein Unterschied" last),
+  // src/logic/preference.js.
+  entries.push(['praef_reihenfolge', session.praefReihenfolge ?? null]);
   const display = session.display ?? {};
   for (const key of DISPLAY_KEYS) entries.push([key, display[key] ?? null]);
   return entries;

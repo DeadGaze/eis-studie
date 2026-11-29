@@ -9,7 +9,9 @@ export const APP_VERSION = '0.1.0-dev';
 // einwilligung_version). Change it whenever the consent text changes.
 // v2 (22.11.): "zwei Übungsclips", the neutral icon description and the countdown
 // before each clip in the text (one version for all three changes, no data under v1).
-export const CONSENT_VERSION = '2026-11-v2';
+// v3 (23.11.): vision aid, colour vision and handedness are collected (possibly health
+// data, voluntary, explicitly covered by the consent); closing questions in the text.
+export const CONSENT_VERSION = '2026-11-v3';
 
 // Results are returned as a Discord direct message (main way) or by e-mail
 // (alternative) (SPEC §2, §7).
@@ -42,7 +44,9 @@ export const FPS = 60;
 
 // Which reaction time drives gueltig/fehlalarm/verpasst (SPEC §5):
 // 'frame' = rt_ms, 'interp' = rt_interp_ms.
-// TODO(Thomas): decide after the measurement validation (So 29.11.).
+// Decided 29.11. after the measurement validation (all 3 runs passed, rt_ms
+// error median -10 ms, max 16.4 ms): stays 'frame'. rt_interp_ms is kept as a
+// sensitivity column only.
 export const RT_BASIS = 'frame';
 
 // Valid participant IDs (SPEC §2). Inclusive ranges.

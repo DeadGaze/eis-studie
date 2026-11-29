@@ -11,6 +11,9 @@ const POSITION_SIDES = Object.freeze({ R: 'rechts', L: 'links' });
 
 const STUDY_TITLE = 'EIS-Studie';
 
+// Date until which participants are asked not to talk about the study goal (end screen).
+const SECRECY_UNTIL = '26.01.2027';
+
 export const TEXTS = Object.freeze({
   pageTitle: 'Studie',
   next: 'Weiter',
@@ -46,7 +49,10 @@ export const TEXTS = Object.freeze({
   // Word for word from Thomas (template of the course). "##"/"###" lines are
   // headings, "- " and "1. " lines are list items (src/ui/markup.js).
   // Changing this text means bumping CONSENT_VERSION in src/config.js.
-  consentText: `## Aufklärungsbogen
+  // v3 (23.11.): vision aid, colour vision, handedness, voluntary, explicitly covered
+  // (list item in "Erhobene Daten", the paragraph below it, the end of consentCheckbox).
+  // Wording compared with the Aufklärungsbogen (Thomas, 23.11.).
+  consentText:`## Aufklärungsbogen
 
 Wir möchten Sie bitten, die nachfolgenden Erläuterungen zum Inhalt der Studie zu lesen und unten Ihr Einverständnis zu erklären, sofern Sie damit einverstanden sind.
 
@@ -56,11 +62,11 @@ Wir untersuchen, wie gut Spielende Informationen auf der Minimap von League of L
 
 ### Ablauf der Studie
 
-1. Kurzer Fragebogen zu Ihrer Person (Altersgruppe, Geschlecht, Spielerfahrung, Rang, Rolle, gewohnte Minimap-Position, Angaben zu Ihrem Monitor)
+1. Kurzer Fragebogen zu Ihrer Person (Altersgruppe, Geschlecht, Spielerfahrung, Rang, Rolle, gewohnte Minimap-Position, Angaben zu Ihrem Monitor, Sehhilfe, Farbsehschwäche, Händigkeit)
 2. Einführung in die Aufgabe und zu Beginn zwei Übungsclips
 3. Zwei Abschnitte mit je sechs Clips (Bedingungen A und B, in wechselnder Reihenfolge); vor jedem Clip läuft ein kurzer Countdown, in dem das erste Bild des Clips zu sehen ist
 4. Nach jedem Abschnitt ein kurzer Fragebogen (NASA-TLX)
-5. Abschließende Frage zu Ihren Eindrücken
+5. Abschließende Fragen zu Ihren Eindrücken
 
 ### Dauer und Aufwandsentschädigung
 
@@ -83,7 +89,7 @@ Die Datenverarbeitung dieser Studie geschieht nach den Bestimmungen der Datensch
 Im Rahmen dieser Studie werden folgende Daten erhoben:
 
 - Zeitstempel, Tastendrücke und Reaktionszeiten
-- Antworten in Fragebögen (NASA-TLX), gezählte Minions je Clip und die Antwort auf die offene Abschlussfrage
+- Antworten in Fragebögen (NASA-TLX), gezählte Minions je Clip und die Antworten auf die Abschlussfragen
 - Technische Angaben: Browserkennung, Bildschirmgröße, geschätzte Bildwiederholrate
 
 Als personenbezogene Daten werden erhoben:
@@ -92,6 +98,9 @@ Als personenbezogene Daten werden erhoben:
 - Geschlecht
 - Rang und Hauptrolle in League of Legends, Spielerfahrung in Jahren, gewohnte Minimap-Position
 - Angaben zu Ihrem Monitor (Größe, Bildwiederholrate, Sitzabstand)
+- Angaben zu Sehhilfe (Brille oder Kontaktlinsen), Farbsehschwäche und Händigkeit
+
+Die Angaben zu Sehhilfe, Farbsehschwäche und Händigkeit sind freiwillig: Bei jeder dieser Fragen können Sie jederzeit „keine Angabe“ wählen. Ihre Einwilligung umfasst ausdrücklich auch diese Angaben.
 
 Es werden keine Video- oder Tonaufnahmen gemacht.
 
@@ -116,6 +125,7 @@ Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen 
 ### Rechtsgrundlage, Verantwortliche und Beschwerderecht
 
 - Rechtsgrundlage: Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)
+- Für die freiwilligen Angaben zu Sehhilfe und Farbsehschwäche, die als Gesundheitsdaten gelten können: ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO)
 - Verantwortliche Stelle: Technische Hochschule Mittelhessen, Wiesenstraße 14, 35390 Gießen
 - Datenschutzbeauftragte*r: datenschutz@thm.de
 - Beschwerderecht: Der Hessische Beauftragte für Datenschutz und Informationsfreiheit (HBDI), datenschutz.hessen.de
@@ -128,7 +138,7 @@ Thomas Petritchenko, Fachbereich MNI, E-Mail: thomas.petritchenko@mni.thm.de, Di
 
 Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
   // Word for word from Thomas.
-  consentCheckbox: 'Ich habe die Erläuterungen zur Studie gelesen, bin mindestens 18 Jahre alt und bin damit einverstanden, an der genannten Studie teilzunehmen. Ich erkläre mich einverstanden, dass die im Rahmen der Studie erhobenen Daten wie beschrieben pseudonymisiert gespeichert, zu wissenschaftlichen Zwecken ausgewertet und in anonymisierter Form veröffentlicht werden. Mir ist bewusst, dass GitHub Pages dabei technisch bedingt meine IP-Adresse verarbeitet, dass meine Antworten zur Absturzsicherung in meinem Browser zwischengespeichert werden und dass ich meine Daten durch das Absenden per Discord (Discord Inc., USA) oder per E-Mail an die Studienleitung übermittle. Ich weiß, dass meine Teilnahme freiwillig erfolgt und ich sie jederzeit ohne Angabe von Gründen abbrechen kann. Diese Seite kann ich über meinen Browser speichern oder drucken (Strg+P).',
+  consentCheckbox: 'Ich habe die Erläuterungen zur Studie gelesen, bin mindestens 18 Jahre alt und bin damit einverstanden, an der genannten Studie teilzunehmen. Ich erkläre mich einverstanden, dass die im Rahmen der Studie erhobenen Daten wie beschrieben pseudonymisiert gespeichert, zu wissenschaftlichen Zwecken ausgewertet und in anonymisierter Form veröffentlicht werden. Dies umfasst ausdrücklich auch meine freiwilligen Angaben zu Sehhilfe, Farbsehschwäche und Händigkeit. Mir ist bewusst, dass GitHub Pages dabei technisch bedingt meine IP-Adresse verarbeitet, dass meine Antworten zur Absturzsicherung in meinem Browser zwischengespeichert werden und dass ich meine Daten durch das Absenden per Discord (Discord Inc., USA) oder per E-Mail an die Studienleitung übermittle. Ich weiß, dass meine Teilnahme freiwillig erfolgt und ich sie jederzeit ohne Angabe von Gründen abbrechen kann. Diese Seite kann ich über meinen Browser speichern oder drucken (Strg+P).',
   participantId: (id) => `Teilnehmer-ID: ${id}`,
   consentNoParticipation: 'Wenn Sie nicht teilnehmen möchten, schließen Sie einfach diese Seite.',
 
@@ -136,27 +146,27 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
   demographicsTitle: 'Angaben zur Person',
   demographics: Object.freeze([
     // Proposal by Thomas, may change. Participation only from 18, so no lower group.
-    { key: 'altersgruppe', label: 'Zu welcher Altersgruppe gehören Sie?', type: 'select', options: ['18–24', '25–29', '30 oder älter'] },
+    { key: 'altersgruppe', label: 'Zu welcher Altersgruppe gehören Sie?', type: 'select', options: ['18–24', '25–29', '30 oder älter', 'keine Angabe'] },
     { key: 'geschlecht', label: 'Wie beschreiben Sie Ihr Geschlecht?', type: 'select', options: ['weiblich', 'männlich', 'divers', 'keine Angabe'] },
     // Eisen/Bronze and Master or higher merged on purpose so groups stay large enough with about 24 people.
     {
       key: 'rang',
       label: 'Wie lautet Ihr aktueller oder zuletzt erreichter Rang in Solo/Duo?',
       type: 'select',
-      options: ['ungewertet', 'Eisen/Bronze', 'Silber', 'Gold', 'Platin', 'Smaragd', 'Diamant', 'Master oder höher'],
+      options: ['ungewertet', 'Eisen/Bronze', 'Silber', 'Gold', 'Platin', 'Smaragd', 'Diamant', 'Master oder höher', 'keine Angabe'],
     },
     { key: 'lol_erfahrung_jahre', label: 'Seit wie vielen Jahren spielen Sie League of Legends?', type: 'select', options: ['<1', '1 bis unter 3', '3 bis unter 5', '5 bis unter 8', '8 oder mehr'] },
     {
       key: 'hauptrolle',
       label: 'Welche Rolle spielen Sie am häufigsten?',
       type: 'select',
-      options: ['Top', 'Jungle', 'Mid', 'Bot', 'Support', 'keine feste Rolle'],
+      options: ['Top', 'Jungle', 'Mid', 'Bot', 'Support', 'keine feste Rolle', 'keine Angabe'],
     },
     {
       key: 'gewohnte_position',
       label: 'Wo befindet sich die Minimap in Ihrem eigenen Spiel?',
       type: 'select',
-      options: ['unten rechts (Standard)', 'unten links', 'eine andere Position', 'weiß ich nicht'],
+      options: ['unten rechts (Standard)', 'unten links', 'eine andere Position', 'wechselnd (je nach Spiel oder Modus)', 'weiß ich nicht', 'keine Angabe'],
     },
     // number_or_unknown: a number, or the box "weiß ich nicht" (stored as that text).
     {
@@ -169,7 +179,28 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
       key: 'sitzabstand',
       label: 'Wie weit sitzen Sie etwa vom Bildschirm entfernt?',
       type: 'select',
-      options: ['unter 50 cm', '50 bis 70 cm', '70 bis 90 cm', 'über 90 cm'],
+      // Boundaries without overlap (23.11.): "50 bis unter 70 cm" like "1 bis unter 3" Jahre.
+      options: ['unter 50 cm', '50 bis unter 70 cm', '70 bis unter 90 cm', '90 cm oder mehr'],
+    },
+    // Added 23.11. (consent v3): vision and handedness. The red ring and the red/blue
+    // minions make colour vision relevant. All three are voluntary ("keine Angabe").
+    {
+      key: 'sehhilfe',
+      label: 'Tragen Sie eine Brille oder Kontaktlinsen?',
+      type: 'select',
+      options: ['nein', 'ja (ich trage sie gerade)', 'ja (ich trage sie gerade nicht)', 'keine Angabe'],
+    },
+    {
+      key: 'farbsehen',
+      label: 'Haben Sie eine bekannte Farbsehschwäche?',
+      type: 'select',
+      options: ['nein', 'ja', 'weiß nicht', 'keine Angabe'],
+    },
+    {
+      key: 'haendigkeit',
+      label: 'Welche Hand nutzen Sie überwiegend zum Schreiben?',
+      type: 'select',
+      options: ['rechts', 'links', 'beide', 'keine Angabe'],
     },
   ]),
   unknownAnswer: 'weiß ich nicht',
@@ -294,16 +325,44 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
     ]),
   }),
 
-  // --- 8. Open question (Thomas, 17.11.) ---
-  openQuestion: 'Welche Position der Minimap ist Ihnen leichter gefallen und warum? Sie können auch schreiben, wenn keine der beiden einfacher war. Bitte nennen Sie keine Namen oder Kontaktdaten.',
+  // --- 8. Closing questions (23.11.) ---
+  // Order: open question first, preference second, each on its own screen. The
+  // preference question names the minimap position, the open question must not be
+  // primed by it (SPEC §2).
+  // Open question: optional free text.
+  openQuestion: 'Was ist Ihnen beim Bearbeiten der Aufgaben aufgefallen? Bitte nennen Sie keine Namen oder andere persönlichen Angaben.',
+  // Preference question: required, one choice. Display order: the first two options
+  // (R, L) in a per-ID order (src/logic/preference.js, logged as praef_reihenfolge),
+  // "kein Unterschied" always last. The array below is the canonical order. The CSV
+  // column praef_position stores `value`: R / L like the position column, or "gleich".
+  preferenceQuestion: 'Auf welcher Seite fiel es Ihnen leichter, das gegnerische Champion-Icon (roter Ring) auf der Minimap zu bemerken?',
+  preferenceOptions: Object.freeze([
+    Object.freeze({ value: 'R', label: 'Minimap unten rechts' }),
+    Object.freeze({ value: 'L', label: 'Minimap unten links' }),
+    Object.freeze({ value: 'gleich', label: 'kein Unterschied' }),
+  ]),
+  preferenceMissing: 'Bitte eine Antwort auswählen.',
 
-  // --- 9. End: thanks and debriefing, word for word from Thomas (17.11.) ---
-  // Placeholders: {id}, {STUDY_DISCORD}, {STUDY_EMAIL} (Discord main way, e-mail alternative).
-  doneText: (id, email, discord) => [
-    'Vielen Dank für Ihre Teilnahme. Untersucht wurde, ob die Position der Minimap (rechts unten oder links unten) die Zeit beeinflusst, die man braucht, um ein gegnerisches Champion-Icon auf der Minimap zu bemerken, und wie belastend die Aufgabe dabei erlebt wird. Wir haben den untersuchten Faktor nicht vorab genannt, damit er Ihr Verhalten nicht beeinflusst. Es gibt keine richtigen oder falschen Antworten über Ihre Person.',
-    `Es wurden zwei Dateien heruntergeladen: P${id}_trials.csv und P${id}_fragebogen.csv. Sie enthalten Ihre Teilnehmer-ID und Ihre Angaben. Bitte senden Sie beide Dateien als Discord-Direktnachricht an ${discord} oder per E-Mail an ${email} (Betreff: ${STUDY_TITLE} P${id}). Mit dem Absenden übermitteln Sie Ihre Daten an die Studienleitung. Löschen Sie Ihre gesendete Nachricht bitte erst, nachdem die Studienleitung den Empfang bestätigt hat.`,
-    'Hat der Download nicht geklappt, drücken Sie „Dateien erneut herunterladen“ oder „Ergebnis kopieren“ und fügen Sie den Text in die Nachricht oder E-Mail ein.',
-  ],
+  // --- 9. End: thanks, debriefing, sending the files, withdrawal (draft 23.11., Thomas reads it) ---
+  // The study goal may be named now. Sections in screen order: debrief, send (then the
+  // file buttons), withdrawal, contact.
+  doneText: (id, email, discord) => ({
+    debrief: [
+      'Vielen Dank für Ihre Teilnahme.',
+      'Untersucht wurde, ob die Position der Minimap (unten rechts oder unten links) beeinflusst, wie schnell ein auftauchender Gegner bemerkt wird, und wie anstrengend die Aufgaben empfunden wurden.',
+      `Bitte erzählen Sie anderen Interessierten bis zum ${SECRECY_UNTIL} nicht, worum es in der Studie ging, damit deren Ergebnisse nicht beeinflusst werden.`,
+    ],
+    send: [
+      `Es wurden zwei Dateien heruntergeladen: P${id}_trials.csv und P${id}_fragebogen.csv. Sie enthalten Ihre Teilnehmer-ID und Ihre Angaben. Bitte senden Sie beide Dateien als Discord-Direktnachricht an ${discord} oder per E-Mail an ${email} (Betreff: ${STUDY_TITLE} P${id}). Mit dem Absenden übermitteln Sie Ihre Daten an die Studienleitung. Löschen Sie Ihre gesendete Nachricht bitte erst, nachdem die Studienleitung den Empfang bestätigt hat.`,
+      'Hat der Download nicht geklappt, drücken Sie „Dateien erneut herunterladen“ oder „Ergebnis kopieren“ und fügen Sie den Text in die Nachricht oder E-Mail ein.',
+    ],
+    withdrawal: [
+      `Sie können Ihre Teilnahme jederzeit widerrufen und die Löschung Ihrer Daten verlangen. Nennen Sie dazu Ihre Teilnehmer-ID: ${id}.`,
+      'Auf Wunsch können Sie die von Ihnen gesendete Discord-Nachricht selbst löschen, denn in Discord-Direktnachrichten kann jede Person nur ihre eigenen Nachrichten löschen.',
+    ],
+    // Same constants as in the consent and sending text.
+    contact: `Bei Rückfragen erreichen Sie die Studienleitung per Discord (${discord}) oder per E-Mail (${email}).`,
+  }),
   emailSubject: (id) => `${STUDY_TITLE} P${id}`,
   deleteLocal: 'Ich habe die Nachricht abgeschickt, lokale Kopie löschen',
   deletedLocal: 'Die lokale Kopie wurde gelöscht.',

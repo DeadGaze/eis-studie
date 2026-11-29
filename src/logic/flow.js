@@ -53,7 +53,10 @@ export function buildSteps(plan) {
     push({ screen: 'tlx', block: b.block, position: b.position });
   }
 
+  // Closing questions (23.11.): open question first, preference second. The
+  // preference question names the minimap position and must not prime the open answer.
   push({ screen: 'open_question' });
+  push({ screen: 'preference' });
   push({ screen: 'done' });
   return Object.freeze(steps);
 }
@@ -155,6 +158,7 @@ const HANDLERS = {
   },
   tlx: { NEXT: advance },
   open_question: { NEXT: advance },
+  preference: { NEXT: advance },
   done: {},
 };
 

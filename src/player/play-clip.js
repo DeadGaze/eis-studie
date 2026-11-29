@@ -1,6 +1,7 @@
 // Play one clip and record the response (SPEC §5). DOM and timing only;
 // scoring is done by the pure scoreTrial in src/logic/scoring.js.
 import { RT_BASIS } from '../config.js';
+import { playbackQuality } from '../logic/playback-quality.js';
 import { scoreTrial, videoTimeAtKey } from '../logic/scoring.js';
 import { playAfterCountdown } from '../logic/countdown.js';
 import { trackFrames } from './frame-tracker.js';
@@ -172,6 +173,8 @@ export async function playClip(video, {
       lastMediaTime: f.length ? f[f.length - 1].mediaTime : null,
       missingPresentationTime: tracker.missingPresentationTime,
       waitingEvents,
+      // Quality columns of the trials CSV (frames_ausgefallen, waiting_events).
+      quality: playbackQuality({ frames: f, waitingEvents }),
       // Countdown (SPEC §2): configured length, Space presses during it (not scored),
       // measured length in seconds and how the first frame was confirmed.
       countdownS: countdown ? countdown.seconds : null,

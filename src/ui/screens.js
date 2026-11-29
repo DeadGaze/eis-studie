@@ -4,6 +4,7 @@ import { TEXTS } from '../texts.de.js';
 import { h } from './dom.js';
 import { parseMarkup } from './markup.js';
 import { repeatsLeft } from '../logic/flow.js';
+import { orderPreferenceOptions } from '../logic/preference.js';
 
 /** Index in TEXTS.intro right after the task list ("2. Zählen Sie ..."). */
 export const INTRO_TASKS_END = 5;
@@ -305,6 +306,33 @@ function openQuestion(_step, ctx) {
   return h('section', { class: 'screen' }, form);
 }
 
+/** Required single choice; the option order is fixed (TEXTS.preferenceOptions). */
+function preference(_step, ctx) {
+  // Per-ID order of the first two options, "kein Unterschied" last (src/logic/preference.js).
+  const options = orderPreferenceOptions(TEXTS.preferenceOptions, ctx.preferenceOrder);
+  const radios = options.map((o, i) => h('label', { class: 'choice' },
+    h('input', {
+      type: 'radio', name: 'praef_position', value: o.value, required: i === 0 ? true : null,
+    }),
+    ' ', o.label));
+  const warning = h('p', { class: 'warning', hidden: true }, TEXTS.preferenceMissing);
+  const form = h('form', { class: 'form' },
+    h('fieldset', { class: 'choices' }, h('legend', {}, TEXTS.preferenceQuestion), radios),
+    warning,
+    h('div', { class: 'actions' }, h('button', { type: 'submit', class: 'primary' }, TEXTS.next)));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const value = form.elements.praef_position.value;
+    if (!TEXTS.preferenceOptions.some((o) => o.value === value)) {
+      warning.hidden = false;
+      return;
+    }
+    ctx.onPreference(value);
+    ctx.dispatch({ type: 'NEXT' });
+  });
+  return h('section', { class: 'screen' }, form);
+}
+
 function done(_step, ctx) {
   const deleteStatus = h('p', { class: 'muted', role: 'status' });
   const deleteButton = h('button', {
@@ -316,11 +344,18 @@ function done(_step, ctx) {
       if (ok) deleteButton.disabled = true;
     },
   }, TEXTS.deleteLocal);
+  // One end screen (23.11.): debriefing, how to send the files (with the file buttons),
+  // withdrawal and contact. The buttons stay right under the sending instructions.
+  const text = TEXTS.doneText(ctx.participantId, ctx.studyEmail, ctx.studyDiscord);
+  const paragraphs = (list) => list.map((p) => h('p', {}, p));
   return h('section', { class: 'screen' },
-    TEXTS.doneText(ctx.participantId, ctx.studyEmail, ctx.studyDiscord).map((p) => h('p', {}, p)),
+    paragraphs(text.debrief),
+    paragraphs(text.send),
     resultActions(ctx),
     h('div', { class: 'actions' }, deleteButton),
-    deleteStatus);
+    deleteStatus,
+    paragraphs(text.withdrawal),
+    h('p', {}, text.contact));
 }
 
 function error(step, ctx) {
@@ -352,6 +387,7 @@ const SCREENS = {
   minion,
   tlx,
   open_question: openQuestion,
+  preference,
   done,
   error,
 };

@@ -185,6 +185,11 @@ progress {
   height: 1rem;
 }
 
+/* Preference question: radio group, one choice per line. */
+.choices { border: 0; padding: 0; margin: 1rem 0; }
+.choices legend { padding: 0; margin-bottom: .75rem; }
+.choice { display: block; margin: .5rem 0; cursor: pointer; }
+
 /* TLX: no visible thumb until the scale has been used (no default anchor). */
 .tlx-row { margin: 1.4rem 0; }
 .tlx-scale {

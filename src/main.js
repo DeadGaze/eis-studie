@@ -10,6 +10,7 @@ import { validateClips } from './logic/clips.js';
 import { buildSessionPlan } from './logic/plan.js';
 import { createFlow, currentStep, transition } from './logic/flow.js';
 import { parseMinionAnswer } from './logic/answers.js';
+import { preferenceOrderFor } from './logic/preference.js';
 import {
   meetsMinSize, physicalSize, videoContentSize, videoScale, estimateRefreshHz,
 } from './logic/display.js';
@@ -95,6 +96,10 @@ function runStudy(participant, plan, tpExampleUrl) {
     demographics: null,
     tlx: {},
     openAnswer: null,
+    // Preference from the closing question: 'R' | 'L' | 'gleich' (praef_position).
+    praefPosition: null,
+    // Display order of the options, fixed per ID ('R-L' | 'L-R'), set when answered.
+    praefReihenfolge: null,
     trials: [],
     display: {
       screen_width: screen.width,
@@ -279,6 +284,12 @@ function runStudy(participant, plan, tpExampleUrl) {
     onDemographics: (data) => { session.demographics = data; persist(); },
     onTlx: (block, values) => { session.tlx[block] = values; persist(); },
     onOpenAnswer: (text) => { session.openAnswer = text; persist(); },
+    preferenceOrder: preferenceOrderFor(session.id),
+    onPreference: (value) => {
+      session.praefPosition = value;
+      session.praefReihenfolge = preferenceOrderFor(session.id);
+      persist();
+    },
     onMinionAnswer: (value) => {
       const parsed = parseMinionAnswer(value);
       if (parsed.ok && pendingTrial) {
@@ -292,6 +303,7 @@ function runStudy(participant, plan, tpExampleUrl) {
           // Attempt of the practice clip (1 to 3) before the flow moves on.
           practiceAttempt: state.practiceAttempt,
           countdown: { seconds: pendingTrial.raw.countdownS, presses: pendingTrial.raw.countdownPresses },
+          quality: pendingTrial.raw.quality,
         }));
         pendingTrial = null;
         persist();

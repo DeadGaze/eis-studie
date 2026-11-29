@@ -10,7 +10,12 @@ export const TRIAL_COLUMNS = Object.freeze([
   'n_tastendruecke', 'fokus_verloren', 'vollbild_verlassen', 'clip_ok', 'timing_source',
   'minion_farbe', 'minion_soll', 'minion_antwort', 'minion_abweichung',
   'countdown_s', 'countdown_press',
+  'frames_ausgefallen', 'waiting_events',
 ]);
+
+// Quality columns (since 29.11.): playback data only, never part of scoring.
+// Older files may lack them (merge tolerates that).
+export const QUALITY_COLUMNS = Object.freeze(['frames_ausgefallen', 'waiting_events']);
 
 /**
  * The one canonical filter for practice rows (SPEC §2, §5, §6): practice
@@ -46,9 +51,12 @@ export function practiceFeedback(row) {
  * @param {1|2|3|null} [p.practiceAttempt]  attempt of a practice clip (1 to 3); ignored otherwise
  * @param {{seconds: number, presses: number}|null} [p.countdown]  countdown before the clip
  *   (countdown_s) and Space presses during it (countdown_press, never scored; SPEC §2)
+ * @param {{frames_ausgefallen: number|null, waiting_events: number}|null} [p.quality]
+ *   playback quality of the clip (playbackQuality); never used for scoring
  */
 export function trialRecord({
   id, group, step, trial, minionAnswer, practiceAttempt = 1, sessionStart = null, countdown = null,
+  quality = null,
 }) {
   const { clip } = step;
   const answer = Number.isInteger(minionAnswer) ? minionAnswer : null;
@@ -76,6 +84,8 @@ export function trialRecord({
     minion_abweichung: answer === null ? null : Math.abs(answer - clip.minion_soll),
     countdown_s: countdown ? countdown.seconds : null,
     countdown_press: countdown ? countdown.presses : null,
+    frames_ausgefallen: quality ? quality.frames_ausgefallen : null,
+    waiting_events: quality ? quality.waiting_events : null,
   };
   const row = {};
   for (const col of TRIAL_COLUMNS) {
