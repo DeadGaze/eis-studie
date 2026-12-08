@@ -202,11 +202,106 @@ progress {
 input[type=range].untouched::-webkit-slider-thumb { opacity: 0; }
 input[type=range].untouched::-moz-range-thumb { opacity: 0; }
 
-/* Clip stage: black, video fitted 16:9 without cropping. */
+/* Clip stage: black, video fitted 16:9 without cropping. It carries the paused first
+   frame under the announcement and the clip afterwards (SPEC §2). */
 .stage {
   position: fixed;
   inset: 0;
+  z-index: 1;
   background: #000;
+}
+.stage[hidden] { display: none; }
+/* No page scroll bar over the picture (it would cut into the right minimap). */
+html:has(.stage:not([hidden])) { overflow: hidden; }
+
+/* Announcement box: top centre, over the stage, where the countdown number appears
+   later. The picture itself is not dimmed; minimap corners and the middle stay free. */
+.announce-box {
+  position: fixed;
+  z-index: 10;
+  top: 2vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(44rem, calc(100% - 2rem));
+  box-sizing: border-box;
+  padding: .6rem 1.2rem .8rem;
+  background: rgba(12, 12, 12, 0.88);
+  border-radius: 8px;
+  max-height: 38vh;
+  overflow: hidden;
+}
+.announce-box[hidden] { display: none; }
+.announce-box p { margin: .25rem 0; }
+.announce-box .announce { font-size: 1.7rem; margin: .35rem 0; }
+.announce-box .announce-hint { font-size: 1rem; margin: .25rem 0; }
+.announce-box .practice-hint { font-size: .9rem; }
+.announce-box .announce-start { font-size: .95rem; }
+.announce-box .actions { margin-top: .6rem; }
+
+/* Start page (SPEC §2): fits the viewport, the scroll window takes the remaining space. */
+body.fit {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body.fit #app {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto; /* only a safety net for very small windows */
+}
+body.fit .riot-notice {
+  flex: none;
+  max-width: 72rem;
+  padding: .25rem 1rem .4rem;
+  font-size: .65rem;
+  line-height: 1.3;
+}
+body.fit .riot-notice p { margin: .1rem 0; }
+.screen.consent-screen {
+  max-width: 72rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: .5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  font-size: .85rem;
+  line-height: 1.4;
+}
+.consent-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.consent-head h1 { font-size: 1.25rem; margin: .2rem 0; }
+.consent-flow p { margin: .15rem 0; }
+.consent-scroll {
+  flex: 1 1 6rem;
+  min-height: 4rem;
+  overflow-y: auto;
+  margin: .5rem 0;
+  padding: 0 1rem;
+  border: 1px solid #555;
+  border-radius: 6px;
+}
+.consent-scroll:focus-visible { outline: 2px solid var(--accent); }
+.consent-screen .consent-check { margin: .2rem 0; }
+.consent-screen .consent-check input { margin-right: .3rem; }
+.consent-screen .notice { margin-bottom: .4rem; padding: .2rem .8rem .4rem; }
+.consent-screen .notice p { margin: .25rem 0; }
+.consent-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.consent-foot p { margin: 0; }
+.consent-foot .actions { margin-top: 0; }
+.consent-screen .consent-text h2 { margin: 1rem 0 .3rem; }
+.consent-screen .consent-text h3 { margin: .8rem 0 .2rem; }
+
+/* "Wichtig" line under the example picture. */
+.tp-important { font-weight: 600; }
+
+/* A link that looks like a button ("E-Mail vorbereiten"). */
+a.button {
+  font: inherit;
+  padding: .55rem 1.2rem;
+  border-radius: 6px;
+  border: 1px solid #555;
+  background: #222;
+  color: var(--fg);
+  text-decoration: none;
 }
 
 .study-video {
@@ -221,8 +316,8 @@ body.playing {
   cursor: none;
 }
 
-/* Countdown before a clip: small, half transparent, top centre (neither minimap
-   corner nor the middle of the picture). */
+/* Countdown number before a clip: small, half transparent, top centre (neither
+   minimap corner nor the middle of the picture). */
 .countdown {
   position: fixed;
   top: 3vh;
@@ -238,7 +333,23 @@ body.playing {
 }
 .countdown[hidden] { display: none; }
 .countdown-number { display: block; font-size: 2.2rem; line-height: 1.1; }
-.countdown-task { display: block; font-size: 1.2rem; font-weight: 600; }
+
+/* Task label ("Zählen Sie: ROTE Minions"): same style as before, now top left, from the
+   start of the countdown to the end of the clip. A DOM overlay outside the video element. */
+.clip-label {
+  position: fixed;
+  top: 3vh;
+  left: 1.5vw;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 0.3em 0.9em;
+  border-radius: 0.4em;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.clip-label[hidden] { display: none; }
 
 /* Riot Games notice in the page footer: small, muted, text only (no logos). */
 .riot-notice p { margin: 0.3rem 0; }

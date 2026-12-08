@@ -1,8 +1,8 @@
 // Browser side of the result files: downloads and clipboard.
 
 /** Save text as a file via a temporary blob link. */
-export function downloadText(filename, text) {
-  const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+export function downloadText(filename, text, type = 'text/plain;charset=utf-8') {
+  const blob = new Blob([text], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

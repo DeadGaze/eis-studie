@@ -3,6 +3,7 @@
 import { APP_VERSION } from '../config.js';
 import { TRIAL_COLUMNS } from './records.js';
 import { toCsv } from './csv-write.js';
+import { buildResultFile, randomToken } from './result-file.js';
 
 export const TLX_KEYS = Object.freeze([
   'geistig', 'koerperlich', 'zeitlich', 'leistung', 'anstrengung', 'frustration',
@@ -15,8 +16,9 @@ export const DISPLAY_KEYS = Object.freeze([
   'video_breite_px', 'video_hoehe_px', 'video_skalierung', 'hz_geschaetzt', 'browser',
 ]);
 
+/** `result` is the one file the app writes; trials/fragebogen are the table names inside it (and the old file names). */
 export function fileNames(id) {
-  return { trials: `P${id}_trials.csv`, fragebogen: `P${id}_fragebogen.csv` };
+  return { result: `P${id}_ergebnis.txt`, trials: `P${id}_trials.csv`, fragebogen: `P${id}_fragebogen.csv` };
 }
 
 /** Minutes between two ISO timestamps, one decimal; null if one is missing. */
@@ -87,8 +89,15 @@ export function fragebogenCsv(session, demographicKeys) {
   return toCsv(['schluessel', 'wert'], rows);
 }
 
-/** Both files as one text for "Ergebnis kopieren". */
-export function clipboardText(session, demographicKeys) {
-  const names = fileNames(session.id);
-  return `### ${names.trials}\n${trialsCsv(session)}\n### ${names.fragebogen}\n${fragebogenCsv(session, demographicKeys)}`;
+/**
+ * Text of P<id>_ergebnis.txt: both tables in one file (SPEC §7). Download and
+ * "Ergebnis kopieren" use this same text; the token is random per call.
+ */
+export function resultFileText(session, demographicKeys, token = randomToken()) {
+  return buildResultFile({
+    id: session.id,
+    trialsCsv: trialsCsv(session),
+    fragebogenCsv: fragebogenCsv(session, demographicKeys),
+    token,
+  });
 }

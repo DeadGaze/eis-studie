@@ -135,7 +135,11 @@ const HANDLERS = {
     LOAD_FAILED: (s, e) => fail(s, 'load_failed', { message: e.message ?? '' }),
   },
   block_hint: { NEXT: guarded(advance) },
-  announce: { START: guarded(advance) },
+  // The clip is loaded while the announcement is shown (SPEC §2), so loading can fail here.
+  announce: {
+    START: guarded(advance),
+    CLIP_FAILED: (s, e) => fail(s, 'clip_failed', { message: e.message ?? '' }),
+  },
   clip: {
     CLIP_ENDED: (s, e) => (e.missingPresentationTime ? fail(s, 'browser') : advance(s)),
     CLIP_FAILED: (s, e) => fail(s, 'clip_failed', { message: e.message ?? '' }),

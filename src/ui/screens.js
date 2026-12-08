@@ -5,9 +5,12 @@ import { h } from './dom.js';
 import { parseMarkup } from './markup.js';
 import { repeatsLeft } from '../logic/flow.js';
 import { orderPreferenceOptions } from '../logic/preference.js';
+import { mailtoHref } from '../logic/mailto.js';
 
-/** Index in TEXTS.intro right after the task list ("2. Zählen Sie ..."). */
-export const INTRO_TASKS_END = 5;
+/** Index in TEXTS.intro right after task 1 (picture and "Wichtig" line follow it). */
+export const INTRO_TASK1_END = 2;
+/** Index in TEXTS.intro right after task 2 ("2. Zählen Sie ..."); the counting rule follows it. */
+export const INTRO_TASKS_END = 3;
 
 /** Render parseMarkup blocks as DOM (text via textContent only). */
 function markupBlocks(text) {
@@ -31,12 +34,14 @@ function textBlock(text) {
   return String(text).split(/\n{2,}/).map((p) => h('p', {}, p));
 }
 
-/** Download and copy buttons for the current session's result files. */
+/** Download, copy and e-mail buttons for the current session's result file. */
 function resultActions(ctx, downloadLabel = TEXTS.downloadFiles) {
   const status = h('p', { class: 'muted', role: 'status' });
   return h('div', {},
     h('div', { class: 'actions' },
       h('button', { type: 'button', onclick: () => ctx.downloadResults() }, downloadLabel),
+      // mailto link: address and subject only, no data; the file is attached by hand (SPEC §7).
+      h('a', { class: 'button', id: 'email-link', href: mailtoHref(ctx.studyEmail, ctx.participantId) }, TEXTS.prepareEmail),
       h('button', {
         type: 'button',
         class: 'primary',
@@ -89,16 +94,24 @@ function consent(_step, ctx) {
     },
   }, TEXTS.next);
   check.addEventListener('change', () => { next.disabled = !check.checked; });
-  return h('section', { class: 'screen' },
+  // Start page (SPEC §2, 1.12.): everything fits the viewport without page scrolling.
+  // Notices, title, flow, then the scroll window (only the information text, takes the
+  // remaining space), then the tick box and "Weiter". Notices shrink the scroll window.
+  return h('section', { class: 'screen consent-screen' },
     ctx.touchWarning ? h('p', { class: 'warning' }, TEXTS.screenRequirements) : null,
     recoveryNotice(ctx),
     restartNotice(ctx, check),
-    h('h1', {}, TEXTS.consentTitle),
-    h('p', { class: 'participant-id' }, TEXTS.participantId(ctx.participantId)),
-    h('div', { class: 'consent-text' }, markupBlocks(TEXTS.consentText)),
+    h('div', { class: 'consent-head' },
+      h('h1', {}, TEXTS.consentTitle),
+      h('span', { class: 'participant-id' }, TEXTS.participantId(ctx.participantId))),
+    h('div', { class: 'consent-flow' }, TEXTS.consentFlow.map((line) => h('p', {}, line))),
+    h('div', {
+      class: 'consent-scroll consent-text', tabindex: 0, role: 'region', 'aria-label': TEXTS.consentScrollLabel,
+    }, markupBlocks(TEXTS.consentText)),
     h('p', { class: 'consent-check' }, check, ' ', h('label', { for: 'consent-check' }, TEXTS.consentCheckbox)),
-    h('p', { class: 'muted' }, TEXTS.consentNoParticipation),
-    h('div', { class: 'actions' }, next));
+    h('div', { class: 'consent-foot' },
+      h('p', { class: 'muted' }, TEXTS.consentNoParticipation),
+      h('div', { class: 'actions' }, next)));
 }
 
 function field(def) {
@@ -157,14 +170,16 @@ function demographics(_step, ctx) {
 function intro(_step, ctx) {
   return h('section', { class: 'screen' },
     h('h1', {}, TEXTS.introTitle),
-    // Intro lines up to the task list, then counting rule and still image,
-    // then the rest (SPEC §2). INTRO_TASKS_END = index after "2. Zählen Sie ...".
-    TEXTS.intro.slice(0, INTRO_TASKS_END).map((line) => h('p', {}, line)),
-    h('p', {}, TEXTS.countingRule),
+    // Order (SPEC §2, 1.12.): task list heading and task 1, then the still image with its
+    // text and the "Wichtig" line, then task 2, the counting rule, then the rest.
+    TEXTS.intro.slice(0, INTRO_TASK1_END).map((line) => h('p', {}, line)),
     h('p', {}, TEXTS.tpExampleText),
     ctx.tpExampleUrl
       ? h('img', { class: 'tp-example', src: ctx.tpExampleUrl, alt: TEXTS.tpExampleAlt })
       : h('p', { class: 'warning tp-example-missing', role: 'img', 'aria-label': TEXTS.tpExampleAlt }, TEXTS.tpExampleMissing),
+    h('p', { class: 'tp-important' }, TEXTS.tpImportant),
+    TEXTS.intro.slice(INTRO_TASK1_END, INTRO_TASKS_END).map((line) => h('p', {}, line)),
+    TEXTS.countingRule.map((line) => h('p', {}, line)),
     TEXTS.intro.slice(INTRO_TASKS_END).map((line) => h('p', {}, line)),
     h('div', { class: 'actions' }, nextButton(() => ctx.dispatch({ type: 'NEXT' }))));
 }
@@ -219,8 +234,16 @@ function practiceFeedback(step, ctx) {
     buttons);
 }
 
+/**
+ * Announcement (SPEC §2): a box at the top centre over the paused first frame of the
+ * clip (the stage lives in main.js). The box stays hidden until the first frame is
+ * on screen (ctx.onAnnounceReady); the minimum display time starts then.
+ */
 function announce(step, ctx) {
-  return h('section', { class: 'screen center' },
+  const button = h('button', {
+    type: 'button', class: 'primary', disabled: true, onclick: () => ctx.dispatch({ type: 'START' }),
+  }, TEXTS.startButton);
+  const box = h('section', { class: 'announce-box center', hidden: true },
     step.trialNr === 0 ? h('p', { class: 'muted' }, TEXTS.practiceLabel) : null,
     // Short focus hint before each practice clip (SPEC §2): clip 1 icon, clip 2 counting.
     step.trialNr === 0 ? h('p', { class: 'practice-hint' }, TEXTS.practiceHint(step.practiceNr)) : null,
@@ -229,15 +252,19 @@ function announce(step, ctx) {
       h('strong', { class: `color-${step.clip.minion_farbe}` }, TEXTS.announceColor(step.clip.minion_farbe)),
       ` ${TEXTS.announceAfter}`),
     h('p', { class: 'announce-hint' }, TEXTS.announceTpHint),
-    h('p', { class: 'muted' }, TEXTS.announceStart),
-    h('div', { class: 'actions center' },
-      enableAfter(h('button', {
-        type: 'button', class: 'primary', onclick: () => ctx.dispatch({ type: 'START' }),
-      }, TEXTS.startButton), ctx.minScreenMs)));
+    h('p', { class: 'muted announce-start' }, TEXTS.announceStart),
+    h('div', { class: 'actions center' }, button));
+  ctx.onAnnounceReady(() => {
+    box.hidden = false;
+    setTimeout(() => { button.disabled = false; }, ctx.minScreenMs);
+    ctx.focus(button);
+  });
+  return box;
 }
 
-function clip(_step, ctx) {
-  return h('section', { class: 'stage' }, ctx.video, ctx.countdownEl);
+/** The video itself lives on the persistent stage (main.js); nothing to draw here. */
+function clip() {
+  return h('div', { class: 'clip-screen' });
 }
 
 function minion(step, ctx) {

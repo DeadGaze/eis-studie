@@ -38,7 +38,7 @@ export const TEXTS = Object.freeze({
   errorLoadFailed: 'Ein Clip konnte nicht geladen werden.',
   errorClipFailed: 'Ein Clip konnte nicht abgespielt werden.',
   // Thomas, 17.11. The button it names is downloadFilesFirst on error screens.
-  errorContact: (email, discord) => `Es ist ein Fehler aufgetreten. Ihre bisherigen Antworten sind gespeichert. Sichern Sie sie über „Dateien herunterladen“ oder „Ergebnis kopieren“ und schicken Sie sie per Discord an ${discord} oder per E-Mail an ${email}, mit Ihrer Teilnehmer-ID und einer kurzen Beschreibung des Problems.`,
+  errorContact: (email, discord) => `Es ist ein Fehler aufgetreten. Ihre bisherigen Antworten sind gespeichert. Sichern Sie sie über „Datei herunterladen“ oder „Ergebnis kopieren“ und schicken Sie sie per Discord an ${discord} oder per E-Mail an ${email}, mit Ihrer Teilnehmer-ID und einer kurzen Beschreibung des Problems.`,
   // The file:// message lives in the inline script of index.html (modules
   // cannot load under file://, so this file is not available there).
 
@@ -62,7 +62,7 @@ Wir untersuchen, wie gut Spielende Informationen auf der Minimap von League of L
 
 ### Ablauf der Studie
 
-1. Kurzer Fragebogen zu Ihrer Person (Altersgruppe, Geschlecht, Spielerfahrung, Rang, Rolle, gewohnte Minimap-Position, Angaben zu Ihrem Monitor, Sehhilfe, Farbsehschwäche, Händigkeit)
+1. Kurzer Fragebogen zu Ihrer Person (Altersgruppe, Geschlecht, Spielerfahrung, Rang, Rolle, gewohnte Minimap-Position, Angaben zu Ihrem Monitor, Sicht, Farbsehschwäche, Händigkeit)
 2. Einführung in die Aufgabe und zu Beginn zwei Übungsclips
 3. Zwei Abschnitte mit je sechs Clips (Bedingungen A und B, in wechselnder Reihenfolge); vor jedem Clip läuft ein kurzer Countdown, in dem das erste Bild des Clips zu sehen ist
 4. Nach jedem Abschnitt ein kurzer Fragebogen (NASA-TLX)
@@ -98,19 +98,19 @@ Als personenbezogene Daten werden erhoben:
 - Geschlecht
 - Rang und Hauptrolle in League of Legends, Spielerfahrung in Jahren, gewohnte Minimap-Position
 - Angaben zu Ihrem Monitor (Größe, Bildwiederholrate, Sitzabstand)
-- Angaben zu Sehhilfe (Brille oder Kontaktlinsen), Farbsehschwäche und Händigkeit
+- Angaben zu Sicht, Farbsehschwäche und Händigkeit
 
-Die Angaben zu Sehhilfe, Farbsehschwäche und Händigkeit sind freiwillig: Bei jeder dieser Fragen können Sie jederzeit „keine Angabe“ wählen. Ihre Einwilligung umfasst ausdrücklich auch diese Angaben.
+Die Angaben zu Sicht, Farbsehschwäche und Händigkeit sind freiwillig: Bei jeder dieser Fragen können Sie jederzeit „keine Angabe“ wählen. Ihre Einwilligung umfasst ausdrücklich auch diese Angaben.
 
 Es werden keine Video- oder Tonaufnahmen gemacht.
 
 ### Technische Verarbeitung und Übermittlung
 
-Die Studie wird über GitHub Pages bereitgestellt (GitHub Inc., USA). Beim Aufruf der Seite verarbeitet GitHub technisch bedingt Ihre IP-Adresse, wie bei jeder Webseite (siehe Datenschutzerklärung von GitHub). Ihre Antworten werden während der Teilnahme zur Absturzsicherung nur im Speicher Ihres Browsers zwischengespeichert und nicht an einen Server gesendet. Diese Kopie bleibt bestehen, bis Sie am Ende der Studie „lokale Kopie löschen“ wählen oder die Daten Ihres Browsers löschen. Am Ende der Studie werden auf Ihrem Gerät zwei Dateien erzeugt. Diese senden Sie selbst als Discord-Direktnachricht an die Studienleitung (Discord Inc., USA, siehe Datenschutzerklärung von Discord) oder, wenn Sie das bevorzugen, per E-Mail. Dabei sieht die Studienleitung Ihr Discord-Konto bzw. Ihre Absenderadresse. Mit dem Absenden übermitteln Sie Ihre Daten.
+Die Studie wird über GitHub Pages bereitgestellt (GitHub Inc., USA). Beim Aufruf der Seite verarbeitet GitHub technisch bedingt Ihre IP-Adresse, wie bei jeder Webseite (siehe Datenschutzerklärung von GitHub). Ihre Antworten werden während der Teilnahme zur Absturzsicherung nur im Speicher Ihres Browsers zwischengespeichert und nicht an einen Server gesendet. Diese Kopie bleibt bestehen, bis Sie am Ende der Studie „lokale Kopie löschen“ wählen oder die Daten Ihres Browsers löschen. Am Ende der Studie wird auf Ihrem Gerät eine Datei erzeugt. Diese senden Sie selbst als Discord-Direktnachricht an die Studienleitung (Discord Inc., USA, siehe Datenschutzerklärung von Discord) oder, wenn Sie das bevorzugen, per E-Mail. Dabei sieht die Studienleitung Ihr Discord-Konto bzw. Ihre Absenderadresse. Mit dem Absenden übermitteln Sie Ihre Daten.
 
 ### Vertraulichkeit
 
-Alle im Rahmen dieser Studie erhobenen Daten werden vertraulich behandelt. Ihre Daten werden nicht unter Ihrem Namen, sondern unter einer Teilnehmer-ID (z.B. 17) gespeichert (Pseudonymisierung). Die Zuordnung von Teilnehmer-ID zu Person steht nur in einer Liste der Studienleitung und ergibt sich aus dem Discord-Konto bzw. der E-Mail-Adresse, von der Sie Ihre Dateien senden. Veröffentlicht werden, z.B. im Studienbericht, nur anonymisierte und zusammengefasste Ergebnisse, die keinen Rückschluss auf Ihre Person zulassen.
+Alle im Rahmen dieser Studie erhobenen Daten werden vertraulich behandelt. Ihre Daten werden nicht unter Ihrem Namen, sondern unter einer Teilnehmer-ID (z.B. 17) gespeichert (Pseudonymisierung). Die Zuordnung von Teilnehmer-ID zu Person steht nur in einer Liste der Studienleitung und ergibt sich aus dem Discord-Konto bzw. der E-Mail-Adresse, von der Sie Ihre Datei senden. Veröffentlicht werden, z.B. im Studienbericht, nur anonymisierte und zusammengefasste Ergebnisse, die keinen Rückschluss auf Ihre Person zulassen.
 
 ### Aufbewahrung
 
@@ -125,7 +125,7 @@ Sie können Ihre Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen 
 ### Rechtsgrundlage, Verantwortliche und Beschwerderecht
 
 - Rechtsgrundlage: Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)
-- Für die freiwilligen Angaben zu Sehhilfe und Farbsehschwäche, die als Gesundheitsdaten gelten können: ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO)
+- Für die freiwilligen Angaben zu Sicht und Farbsehschwäche, die als Gesundheitsdaten gelten können: ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO)
 - Verantwortliche Stelle: Technische Hochschule Mittelhessen, Wiesenstraße 14, 35390 Gießen
 - Datenschutzbeauftragte*r: datenschutz@thm.de
 - Beschwerderecht: Der Hessische Beauftragte für Datenschutz und Informationsfreiheit (HBDI), datenschutz.hessen.de
@@ -137,8 +137,18 @@ Bei Fragen, Anregungen oder Beschwerden können Sie sich schriftlich an die Stud
 Thomas Petritchenko, Fachbereich MNI, E-Mail: thomas.petritchenko@mni.thm.de, Discord: ${STUDY_DISCORD}
 
 Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
-  // Word for word from Thomas.
-  consentCheckbox: 'Ich habe die Erläuterungen zur Studie gelesen, bin mindestens 18 Jahre alt und bin damit einverstanden, an der genannten Studie teilzunehmen. Ich erkläre mich einverstanden, dass die im Rahmen der Studie erhobenen Daten wie beschrieben pseudonymisiert gespeichert, zu wissenschaftlichen Zwecken ausgewertet und in anonymisierter Form veröffentlicht werden. Dies umfasst ausdrücklich auch meine freiwilligen Angaben zu Sehhilfe, Farbsehschwäche und Händigkeit. Mir ist bewusst, dass GitHub Pages dabei technisch bedingt meine IP-Adresse verarbeitet, dass meine Antworten zur Absturzsicherung in meinem Browser zwischengespeichert werden und dass ich meine Daten durch das Absenden per Discord (Discord Inc., USA) oder per E-Mail an die Studienleitung übermittle. Ich weiß, dass meine Teilnahme freiwillig erfolgt und ich sie jederzeit ohne Angabe von Gründen abbrechen kann. Diese Seite kann ich über meinen Browser speichern oder drucken (Strg+P).',
+  // Flow shown on the start page, outside the scroll window (Thomas, 1.12.). The first two
+  // lines used to be the first two paragraphs of the introduction.
+  consentFlow: Object.freeze([
+    'Dauer etwa 20 Minuten. Teilnahme ab 18 Jahren. Sie brauchen eine Tastatur, der Ton wird nicht benötigt.',
+    'Sie sehen kurze Spielszenen aus League of Legends. In der Mitte kämpfen zwei Champions, unten im Bild sehen Sie die Minimap.',
+    'Insgesamt schauen Sie 12 kurze Clips, davor zwei Übungsclips. Viel zu lesen gibt es nicht.',
+    'Pro Clip drücken Sie die Leertaste, wenn ein gegnerisches Icon auf der Minimap erscheint, und zählen nebenbei Minions.',
+    'Nach jedem der zwei Abschnitte beantworten Sie kurz einige Fragen.',
+  ]),
+  consentScrollLabel: 'Aufklärungstext (scrollbar)',
+  // Word for word from Thomas (1.12.).
+  consentCheckbox: 'Ich habe die Erläuterungen zur Studie gelesen, bin mindestens 18 Jahre alt und bin damit einverstanden, an der genannten Studie teilzunehmen. Ich erkläre mich einverstanden, dass die im Rahmen der Studie erhobenen Daten wie beschrieben pseudonymisiert gespeichert, zu wissenschaftlichen Zwecken ausgewertet und in anonymisierter Form veröffentlicht werden. Dies umfasst ausdrücklich auch meine freiwilligen Angaben zu Sicht, Farbsehschwäche und Händigkeit sowie die beschriebene technische Verarbeitung (IP-Adresse bei GitHub Pages, Zwischenspeicher im Browser, Übermittlung per Discord oder E-Mail).',
   participantId: (id) => `Teilnehmer-ID: ${id}`,
   consentNoParticipation: 'Wenn Sie nicht teilnehmen möchten, schließen Sie einfach diese Seite.',
 
@@ -182,13 +192,13 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
       // Boundaries without overlap (23.11.): "50 bis unter 70 cm" like "1 bis unter 3" Jahre.
       options: ['unter 50 cm', '50 bis unter 70 cm', '70 bis unter 90 cm', '90 cm oder mehr'],
     },
-    // Added 23.11. (consent v3): vision and handedness. The red ring and the red/blue
+    // Added 23.11. (consent v3), vision question reworded 1.12.: vision and handedness. The red ring and the red/blue
     // minions make colour vision relevant. All three are voluntary ("keine Angabe").
     {
-      key: 'sehhilfe',
-      label: 'Tragen Sie eine Brille oder Kontaktlinsen?',
+      key: 'sicht_eingeschraenkt',
+      label: 'Ist Ihre Sicht für diese Studie eingeschränkt? Wenn Sie eine Brille oder Kontaktlinsen benötigen, tragen Sie diese bitte jetzt.',
       type: 'select',
-      options: ['nein', 'ja (ich trage sie gerade)', 'ja (ich trage sie gerade nicht)', 'keine Angabe'],
+      options: ['nein (ich sehe normal)', 'ja (meine Sicht ist eingeschränkt)', 'keine Angabe'],
     },
     {
       key: 'farbsehen',
@@ -208,22 +218,26 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
   // --- 3. Introduction ---
   introTitle: 'Einführung',
   // Word for word from Thomas (17.11.), one entry per line.
+  // Order on the screen (src/ui/screens.js): task 1, picture with its text and tpImportant,
+  // task 2, counting rule, then the rest. The first two paragraphs of 17.11. moved to
+  // consentFlow (1.12.).
   intro: Object.freeze([
-    'Vielen Dank für Ihre Teilnahme. Die Teilnahme dauert etwa 20 Minuten und ist nur ab 18 Jahren möglich. Sie brauchen eine Tastatur. Der Ton wird nicht benötigt.',
-    'Sie sehen kurze Spielszenen aus League of Legends. In der Mitte kämpfen zwei Champions. Unten im Bild sehen Sie die Minimap.',
     'Ihre Aufgaben:',
     '1. Drücken Sie die Leertaste, sobald ein gegnerisches Champion-Icon (roter Ring) im Sichtkreis eines Ihrer Wards auf der Minimap erscheint. Drücken Sie nur einmal pro Clip.',
     '2. Zählen Sie währenddessen die gefallenen Minions der Farbe, die vor dem Clip genannt wird. Nach dem Clip geben Sie die Zahl ein.',
     'Nicht in jedem Clip erscheint ein solches Icon. Bitte drücken Sie die Leertaste nur, wenn Sie wirklich eines sehen. Beide Aufgaben sind wichtig. Bitte nicht raten.',
     'Es gibt zwei Abschnitte mit je sechs Clips. Zu Beginn folgen zwei Übungsclips, die nicht gewertet werden: Im ersten achten Sie vor allem auf das Icon, im zweiten vor allem auf das Zählen. Nach jedem Abschnitt beantworten Sie kurz einige Fragen zu Ihrem Erleben.',
-    `Vor jedem Clip läuft ein ${COUNTDOWN_S}-Sekunden-Countdown, dabei sehen Sie das erste Bild des Clips. Nutzen Sie die Zeit, um sich zu orientieren.`,
+    `Vor jedem Clip läuft ein ${COUNTDOWN_S}-Sekunden-Countdown, dabei sehen Sie das erste Bild des Clips. Nutzen Sie die Zeit, um sich zu orientieren. Die zu zählende Farbe steht während des Clips klein oben links.`,
     'Die Studie läuft im Vollbild. Bitte schließen Sie andere Programme und Benachrichtigungen die den Ablauf stören könnten. Sie können jederzeit abbrechen, indem Sie das Fenster schließen.',
   ]),
 
-  // Additions to the introduction (Thomas, 17.11.): counting rule directly
-  // after the task list, then the sentence before the still image.
-  // 22.11.: second sentence added (Thomas).
-  countingRule: 'So zählen Sie die Minions: Gezählt wird jeder Minion der genannten Farbe, der im Clip stirbt und verschwindet, egal ob durch einen Champion, andere Minions oder einen Turm. Ein Minion zählt, sobald er umfällt und sich auflöst. Minions, die am Ende noch leben, zählen nicht. Die Farbe ist die Teamfarbe der Minions (blau oder rot).',
+  // Counting rule, two paragraphs (Thomas, 1.12.), directly after task 2.
+  countingRule: Object.freeze([
+    'So zählen Sie: Gezählt wird jeder Minion der genannten Farbe, der im Clip stirbt und sich auflöst, egal ob durch einen Champion, andere Minions oder einen Turm.',
+    'Minions, die am Ende noch leben, zählen nicht.',
+  ]),
+  // Line directly under the example picture (Thomas, 1.12.).
+  tpImportant: 'Wichtig: Nur ein Icon, das neu im Sichtkreis eines Wards auftaucht, zählt. Die Kämpfer in der Bildmitte und ihre Kreise auf der Minimap zählen nicht.',
   tpExampleText: 'So sieht ein gegnerisches Champion-Icon (roter Ring) auf der Minimap aus, sobald es im Sichtkreis eines der Wards erscheint. Drücken Sie dann die Leertaste.',
   tpExampleAlt: 'Ausschnitt der Minimap mit einem gegnerischen Champion-Icon (roter Ring) im Sichtkreis einer Ward',
   tpExampleMissing: 'Bild fehlt: assets/icon-beispiel.png',
@@ -258,9 +272,9 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
   announceBefore: 'Zählen Sie die gefallenen',
   announceColor: (farbe) => (farbe === 'blau' ? 'blauen' : 'roten'),
   announceAfter: 'Minions',
-  // Second line on every colour announcement, practice clips included (Thomas).
-  announceTpHint: 'Drücken Sie die Leertaste, sobald ein gegnerisches Champion-Icon (roter Ring) im Sichtkreis eines Ihrer Wards auf der Minimap erscheint.',
-  announceStart: 'Mit der Eingabetaste oder dem Knopf starten Sie den Clip.',
+  // Small second line on every colour announcement, practice clips included (Thomas, 1.12.).
+  announceTpHint: 'Leertaste: gegnerisches Icon (roter Ring) im Sichtkreis eines Wards',
+  announceStart: 'Start: Eingabetaste oder Knopf',
   startButton: 'Start',
   // Thomas, 17.11.
   minionQuestion: (farbe) => `Wie viele ${farbe === 'blau' ? 'blaue' : 'rote'} Minions sind in diesem Clip gefallen?`,
@@ -353,8 +367,8 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
       `Bitte erzählen Sie anderen Interessierten bis zum ${SECRECY_UNTIL} nicht, worum es in der Studie ging, damit deren Ergebnisse nicht beeinflusst werden.`,
     ],
     send: [
-      `Es wurden zwei Dateien heruntergeladen: P${id}_trials.csv und P${id}_fragebogen.csv. Sie enthalten Ihre Teilnehmer-ID und Ihre Angaben. Bitte senden Sie beide Dateien als Discord-Direktnachricht an ${discord} oder per E-Mail an ${email} (Betreff: ${STUDY_TITLE} P${id}). Mit dem Absenden übermitteln Sie Ihre Daten an die Studienleitung. Löschen Sie Ihre gesendete Nachricht bitte erst, nachdem die Studienleitung den Empfang bestätigt hat.`,
-      'Hat der Download nicht geklappt, drücken Sie „Dateien erneut herunterladen“ oder „Ergebnis kopieren“ und fügen Sie den Text in die Nachricht oder E-Mail ein.',
+      `Es wurde eine Datei heruntergeladen: P${id}_ergebnis.txt. Sie enthält Ihre Teilnehmer-ID und Ihre Angaben. Bitte senden Sie diese Datei als Discord-Direktnachricht an ${discord} oder per E-Mail an ${email} (Betreff: ${STUDY_TITLE} P${id}). Mit dem Absenden übermitteln Sie Ihre Daten an die Studienleitung. Löschen Sie Ihre gesendete Nachricht bitte erst, nachdem die Studienleitung den Empfang bestätigt hat.`,
+      'Hat der Download nicht geklappt, drücken Sie „Datei erneut herunterladen“ oder „Ergebnis kopieren“ und fügen Sie den Text in die Nachricht oder E-Mail ein.',
     ],
     withdrawal: [
       `Sie können Ihre Teilnahme jederzeit widerrufen und die Löschung Ihrer Daten verlangen. Nennen Sie dazu Ihre Teilnehmer-ID: ${id}.`,
@@ -364,16 +378,19 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
     contact: `Bei Rückfragen erreichen Sie die Studienleitung per Discord (${discord}) oder per E-Mail (${email}).`,
   }),
   emailSubject: (id) => `${STUDY_TITLE} P${id}`,
+  // E-mail link (SPEC §7): no data in the mail text, only the hint to attach the file.
+  prepareEmail: 'E-Mail vorbereiten',
+  emailBody: (id) => `Bitte hängen Sie die heruntergeladene Datei P${id}_ergebnis.txt an diese E-Mail an.`,
   deleteLocal: 'Ich habe die Nachricht abgeschickt, lokale Kopie löschen',
   deletedLocal: 'Die lokale Kopie wurde gelöscht.',
   deleteLocalFailed: 'Die lokale Kopie konnte nicht gelöscht werden.',
 
   // --- Result files (operational) ---
-  downloadFiles: 'Dateien erneut herunterladen',
-  downloadFilesFirst: 'Dateien herunterladen', // error screens: nothing downloaded yet
+  downloadFiles: 'Datei erneut herunterladen',
+  downloadFilesFirst: 'Datei herunterladen', // error screens: nothing downloaded yet
   copyResult: 'Ergebnis kopieren',
   copied: 'In die Zwischenablage kopiert.',
-  copyFailed: 'Kopieren war nicht möglich. Bitte die Dateien herunterladen.',
+  copyFailed: 'Kopieren war nicht möglich. Bitte die Datei herunterladen.',
   // TODO(Thomas): Wortlaut bestätigen (Warnung bei abgebrochener Sitzung, Knopf).
   restartWarning: 'Für diese Teilnehmer-ID gibt es eine abgebrochene Sitzung. Bitte melden Sie sich bei der Studienleitung, bevor Sie neu starten.',
   restartButton: 'Trotzdem neu starten',

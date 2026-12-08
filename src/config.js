@@ -11,7 +11,9 @@ export const APP_VERSION = '0.1.0-dev';
 // before each clip in the text (one version for all three changes, no data under v1).
 // v3 (23.11.): vision aid, colour vision and handedness are collected (possibly health
 // data, voluntary, explicitly covered by the consent); closing questions in the text.
-export const CONSENT_VERSION = '2026-11-v3';
+// v4 (1.12.): new checkbox wording, "Sicht" instead of "Sehhilfe", one result file
+// ("eine Datei" instead of "zwei Dateien" in the consent text).
+export const CONSENT_VERSION = '2026-12-v4';
 
 // Results are returned as a Discord direct message (main way) or by e-mail
 // (alternative) (SPEC §2, §7).

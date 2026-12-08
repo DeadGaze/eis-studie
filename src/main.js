@@ -15,15 +15,13 @@ import {
   meetsMinSize, physicalSize, videoContentSize, videoScale, estimateRefreshHz,
 } from './logic/display.js';
 import { trialRecord, practiceFeedback, isPracticeRow } from './logic/records.js';
-import {
-  fileNames, trialsCsv, fragebogenCsv, clipboardText,
-} from './logic/export.js';
+import { fileNames, resultFileText } from './logic/export.js';
 import {
   saveSession, findUnfinished, deleteSession, restartInfo, hasScoredTrial,
 } from './logic/storage.js';
 import { downloadText, copyText } from './ui/download.js';
 import { hasVideoFrameCallback } from './player/capabilities.js';
-import { playClip } from './player/play-clip.js';
+import { playClip, showFirstFrame } from './player/play-clip.js';
 import { loadAsBlobUrl } from './player/preload.js';
 import { renderScreen } from './ui/screens.js';
 import { h } from './ui/dom.js';
@@ -39,10 +37,9 @@ function safeLocalStorage() {
   }
 }
 
+/** One result file per session (SPEC §7). */
 function downloadSessionFiles(session) {
-  const names = fileNames(session.id);
-  downloadText(names.trials, trialsCsv(session));
-  downloadText(names.fragebogen, fragebogenCsv(session, DEMOGRAPHIC_KEYS));
+  downloadText(fileNames(session.id).result, resultFileText(session, DEMOGRAPHIC_KEYS));
 }
 
 function showError(message, details = []) {
@@ -139,23 +136,37 @@ function runStudy(participant, plan, tpExampleUrl) {
   const video = h('video', { class: 'study-video', muted: true, playsinline: true, preload: 'auto' });
   video.muted = true;
 
-  // Countdown overlay on the clip stage: small number on top, the task below it.
-  // Top centre only, so neither minimap corner nor the middle of the picture is covered.
+  // Clip stage (SPEC §2): one persistent layer for the announcement and the clip, so the
+  // paused first frame stays put from the announcement to play(). The video is only
+  // used by playClip. Overlays sit outside the video element and never take pointer events:
+  //  - countdown number: small, top centre
+  //  - task label ("Zählen Sie: ROTE Minions"): small, top left, from the countdown start to the clip end
+  // Neither covers a minimap corner or the middle of the picture.
   const countdownNumber = h('span', { class: 'countdown-number' });
-  const countdownTask = h('span', { class: 'countdown-task' });
-  const countdownEl = h('div', { class: 'countdown', hidden: true, 'aria-hidden': 'true' }, countdownNumber, countdownTask);
+  const countdownEl = h('div', { class: 'countdown', hidden: true, 'aria-hidden': 'true' }, countdownNumber);
+  const taskLabel = h('div', { class: 'clip-label', hidden: true, 'aria-hidden': 'true' });
+  const stage = h('div', { class: 'stage', hidden: true }, video, countdownEl, taskLabel);
+  document.body.append(stage);
 
   let state = createFlow(plan);
   let shownStep = null;
   let blobs = new Map();
   let pendingTrial = null;
   let progressListener = null;
+  // Announcement: the first frame must be on screen before the box is shown (SPEC §2).
+  let announceReadyListener = null;
+  let announceReady = false;
+  let announceToken = 0;
+  let announceFirstFrame = null; // 'rvfc' | 'timeout' for the current clip
+  let announcePresses = 0; // Space presses on the announcement, counted as countdown_press
 
   // Time the current screen has been visible; the flow uses it to ignore a
   // too-early Enter/click on guarded screens (MIN_SCREEN_MS).
   let shownAt = performance.now();
 
   function dispatch(event) {
+    // The announcement counts as shown only once the first frame is visible.
+    if (event.type === 'START' && currentStep(state).screen === 'announce' && !announceReady) return;
     const next = transition(state, { elapsedMs: performance.now() - shownAt, ...event });
     if (next === state) return;
     state = next;
@@ -218,16 +229,45 @@ function runStudy(participant, plan, tpExampleUrl) {
     session.display.video_skalierung = Math.round(videoScale(content.width, devicePixelRatio) * 1000) / 1000;
   }
 
+  /**
+   * Announcement step: show frame 0 of the clip paused on the stage, wait until it is on
+   * screen (loadeddata + first requestVideoFrameCallback, fallback 1.5 s), then reveal the box.
+   */
+  async function prepareAnnouncement(step) {
+    const token = ++announceToken;
+    announceReady = false;
+    announceFirstFrame = null;
+    announcePresses = 0;
+    try {
+      const how = await showFirstFrame(video, blobs.get(step.clip.datei));
+      if (token !== announceToken) return; // the screen was left meanwhile
+      announceFirstFrame = how;
+    } catch (e) {
+      if (token === announceToken) dispatch({ type: 'CLIP_FAILED', message: e.message });
+      return;
+    }
+    announceReady = true;
+    shownAt = performance.now(); // the minimum display time counts from the visible box
+    announceReadyListener?.();
+  }
+
   async function runClip(step) {
-    countdownTask.className = `countdown-task color-${step.clip.minion_farbe}`;
-    countdownTask.textContent = TEXTS.countdownTask(step.clip.minion_farbe);
+    taskLabel.className = `clip-label color-${step.clip.minion_farbe}`;
+    taskLabel.textContent = TEXTS.countdownTask(step.clip.minion_farbe);
     try {
       const { trial, raw } = await playClip(video, {
         src: blobs.get(step.clip.datei),
         clip: step.clip,
+        // Frame 0 is already on screen behind the announcement.
+        firstFrame: announceFirstFrame,
+        earlyPresses: announcePresses,
         countdown: {
           seconds: COUNTDOWN_S,
-          onTick: (n) => { countdownNumber.textContent = String(n); countdownEl.hidden = false; },
+          onTick: (n) => {
+            countdownNumber.textContent = String(n);
+            countdownEl.hidden = false;
+            taskLabel.hidden = false; // stays until the clip is over
+          },
           onDone: () => { countdownEl.hidden = true; },
         },
         onStart: () => {
@@ -240,14 +280,14 @@ function runStudy(participant, plan, tpExampleUrl) {
       dispatch({ type: 'CLIP_ENDED', missingPresentationTime: raw.missingPresentationTime });
     } catch (e) {
       countdownEl.hidden = true;
+      taskLabel.hidden = true;
       dispatch({ type: 'CLIP_FAILED', message: e.message });
     }
   }
 
   const ctx = {
     dispatch,
-    video,
-    countdownEl,
+    onAnnounceReady: (fn) => { announceReadyListener = fn; },
     touchWarning: isTouchOnly(),
     get state() { return state; },
     enterFullscreen,
@@ -280,7 +320,7 @@ function runStudy(participant, plan, tpExampleUrl) {
     // Deletes only this session's key (SPEC §7). Nothing is saved afterwards
     // because the session is finished.
     deleteLocal: () => Boolean(storage) && deleteSession(storage, session),
-    copyResults: () => copyText(clipboardText(session, DEMOGRAPHIC_KEYS)),
+    copyResults: () => copyText(resultFileText(session, DEMOGRAPHIC_KEYS)),
     onDemographics: (data) => { session.demographics = data; persist(); },
     onTlx: (block, values) => { session.tlx[block] = values; persist(); },
     onOpenAnswer: (text) => { session.openAnswer = text; persist(); },
@@ -314,6 +354,7 @@ function runStudy(participant, plan, tpExampleUrl) {
 
   function onEnter(step) {
     if (step.screen === 'loading') loadBlock(step.block);
+    else if (step.screen === 'announce') prepareAnnouncement(step);
     else if (step.screen === 'clip') runClip(step);
     else if (step.screen === 'done') {
       session.status = 'abgeschlossen';
@@ -338,7 +379,19 @@ function runStudy(participant, plan, tpExampleUrl) {
     shownStep = step;
     if (entering) shownAt = performance.now();
     document.body.classList.toggle('playing', step.screen === 'clip');
+    // The stage shows the announcement and the clip; the start page fits the viewport.
+    const onStage = step.screen === 'announce' || step.screen === 'clip';
+    stage.hidden = !onStage;
+    if (!onStage) {
+      // Task label gone before the minion question (SPEC §2); announceToken drops a pending first-frame wait.
+      taskLabel.hidden = true;
+      countdownEl.hidden = true;
+      announceToken += 1;
+      announceReady = false;
+    }
+    document.body.classList.toggle('fit', step.screen === 'consent');
     progressListener = null;
+    announceReadyListener = null;
     app.replaceChildren(renderScreen(step, ctx));
     // Every new screen starts at the top (long screens like the TLX scroll).
     if (entering) window.scrollTo(0, 0);
@@ -352,6 +405,8 @@ function runStudy(participant, plan, tpExampleUrl) {
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && !isTextInput(e.target)) e.preventDefault();
     const step = currentStep(state);
+    // Space on the announcement is ignored, only counted (countdown_press, SPEC §2, §5).
+    if (e.code === 'Space' && !e.repeat && step.screen === 'announce') announcePresses += 1;
     const type = ENTER_EVENTS[step.screen];
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && type) {
       e.preventDefault();

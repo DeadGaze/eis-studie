@@ -37,7 +37,7 @@ const FIRST_FRAME_TIMEOUT_MS = 1500;
  * stays transparent until then, so the last frame of the previous clip never
  * shows. Returns 'rvfc', or 'timeout' if the callback did not come in time.
  */
-async function showFirstFrame(video, src) {
+export async function showFirstFrame(video, src) {
   video.style.opacity = '0'; // not visibility:hidden, that may stop frame callbacks
   let frameSeen;
   const frame = new Promise((resolve) => { frameSeen = resolve; });
@@ -67,15 +67,18 @@ async function showFirstFrame(video, src) {
  * @param {() => void} [options.onStart]  called once playback has started
  * @param {{seconds: number, onTick?: (n: number) => void, onDone?: () => void}} [options.countdown]
  *   onTick(n) for 3, 2, 1; onDone() right before play() is called
+ * @param {'rvfc'|'timeout'} [options.firstFrame]  with countdown: result of showFirstFrame
+ *   if the caller already showed frame 0 (behind the announcement, SPEC §2); then it is not shown again
+ * @param {number} [options.earlyPresses]  Space presses before this call (announcement), added to countdownPresses
  * @returns {Promise<{trial: object, raw: object}>}
  */
 export async function playClip(video, {
-  src, clip, rtBasis = RT_BASIS, onStart, countdown,
+  src, clip, rtBasis = RT_BASIS, onStart, countdown, firstFrame: shownFirstFrame = null, earlyPresses = 0,
 }) {
   if (!hasVideoFrameCallback()) throw new Error('requestVideoFrameCallback fehlt');
 
   const presses = [];
-  let countdownPresses = 0;
+  let countdownPresses = earlyPresses;
   // True until playback starts: presses before that never count as a response.
   let beforePlay = true;
   let focusLost = false;
@@ -115,7 +118,7 @@ export async function playClip(video, {
   let firstFrame = null;
   let countdownTiming = null;
   try {
-    if (countdown) firstFrame = await showFirstFrame(video, src);
+    if (countdown) firstFrame = shownFirstFrame ?? await showFirstFrame(video, src);
     else await prepare(video, src);
 
     const playback = async () => {
