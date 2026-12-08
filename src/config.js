@@ -3,7 +3,7 @@
 
 // Bump by hand on every release so each CSV shows which app build measured it.
 // Equals the git tag when tagging (v0.1.0 = pilot, v1.0.0 = study), "-dev" in between.
-export const APP_VERSION = '0.1.0-dev';
+export const APP_VERSION = '1.0.0';
 
 // Version of the consent text the participant agreed to (fragebogen.csv,
 // einwilligung_version). Change it whenever the consent text changes.
