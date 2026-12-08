@@ -25,6 +25,7 @@ import { playClip, showFirstFrame } from './player/play-clip.js';
 import { loadAsBlobUrl } from './player/preload.js';
 import { renderScreen } from './ui/screens.js';
 import { h } from './ui/dom.js';
+import { emphasize } from './ui/markup.js';
 
 const app = document.getElementById('app');
 const DEMOGRAPHIC_KEYS = TEXTS.demographics.map((f) => f.key);
@@ -252,8 +253,10 @@ function runStudy(participant, plan, tpExampleUrl) {
   }
 
   async function runClip(step) {
-    taskLabel.className = `clip-label color-${step.clip.minion_farbe}`;
-    taskLabel.textContent = TEXTS.countdownTask(step.clip.minion_farbe);
+    // Only the colour word is tinted, like in the announcement.
+    const farbe = step.clip.minion_farbe;
+    taskLabel.replaceChildren(...emphasize(TEXTS.countdownTask(farbe), [TEXTS.countdownColor(farbe)])
+      .map((p) => (p.strong ? h('strong', { class: `color-${farbe}` }, p.text) : p.text)));
     try {
       const { trial, raw } = await playClip(video, {
         src: blobs.get(step.clip.datei),

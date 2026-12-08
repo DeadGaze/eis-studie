@@ -258,20 +258,23 @@ body.fit .riot-notice {
 }
 body.fit .riot-notice p { margin: .1rem 0; }
 .screen.consent-screen {
-  max-width: 72rem;
+  max-width: 60rem;
   height: 100%;
   box-sizing: border-box;
   padding: .5rem 1rem;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   font-size: .85rem;
   line-height: 1.4;
 }
 .consent-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
 .consent-head h1 { font-size: 1.25rem; margin: .2rem 0; }
-.consent-flow p { margin: .15rem 0; }
+.consent-flow { list-style: none; margin: .4rem 0; padding: 0; font-size: 1rem; }
+.consent-flow li { margin: .3rem 0; padding-left: .8rem; border-left: 3px solid var(--accent); }
 .consent-scroll {
-  flex: 1 1 6rem;
+  /* About a third of the window; shrinks when notices need the room. */
+  flex: 0 1 35vh;
   min-height: 4rem;
   overflow-y: auto;
   margin: .5rem 0;
@@ -291,7 +294,17 @@ body.fit .riot-notice p { margin: .1rem 0; }
 .consent-screen .consent-text h3 { margin: .8rem 0 .2rem; }
 
 /* "Wichtig" line under the example picture. */
-.tp-important { font-weight: 600; }
+.tp-important { font-weight: 600; border-left: 3px solid var(--warn); padding-left: .8rem; }
+
+/* Introduction (8.12.): one block per task, the picture next to its text. */
+.screen.intro-screen { max-width: 48rem; padding-top: 1.5rem; }
+.task { background: #1b1b1b; border-radius: 8px; padding: .2rem 1.2rem; margin: 1rem 0; }
+.task-title { font-weight: 600; font-size: 1.1rem; }
+.tp-row { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+.tp-row p { flex: 1 1 14rem; margin: 0; }
+.tp-row .tp-example { width: 15rem; margin: 0; }
+.intro-notes { padding-left: 1.2rem; font-size: .9rem; color: #c4c4c4; }
+.intro-notes li { margin: .5rem 0; }
 
 /* A link that looks like a button ("E-Mail vorbereiten"). */
 a.button {
@@ -343,10 +356,11 @@ body.playing {
   font-size: 1.2rem;
   font-weight: 600;
   color: #fff;
-  background: rgba(0, 0, 0, 0.35);
+  /* Darker than the countdown box so the tinted colour word stays readable. */
+  background: rgba(0, 0, 0, 0.7);
   padding: 0.3em 0.9em;
   border-radius: 0.4em;
-  opacity: 0.75;
+  opacity: 0.9;
   pointer-events: none;
 }
 .clip-label[hidden] { display: none; }

@@ -5,6 +5,26 @@
 //   "1. x"  -> item of an ordered list (first number kept as start)
 //   other non-empty lines -> paragraph; blank lines end a list
 
+/**
+ * Split a line into plain and emphasised parts; the parts joined give the line again.
+ * @returns {Array<{text: string, strong: boolean}>}
+ */
+export function emphasize(line, phrases) {
+  let parts = [{ text: line, strong: false }];
+  for (const phrase of phrases) {
+    parts = parts.flatMap((part) => {
+      const i = part.strong ? -1 : part.text.indexOf(phrase);
+      if (i < 0) return [part];
+      return [
+        { text: part.text.slice(0, i), strong: false },
+        { text: phrase, strong: true },
+        { text: part.text.slice(i + phrase.length), strong: false },
+      ].filter((p) => p.text !== '');
+    });
+  }
+  return parts;
+}
+
 /** @returns {Array<{type: 'h2'|'h3'|'p', text: string} | {type: 'ul'|'ol', items: string[], start?: number}>} */
 export function parseMarkup(text) {
   const blocks = [];

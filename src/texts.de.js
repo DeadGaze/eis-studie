@@ -146,6 +146,8 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
     'Pro Clip drücken Sie die Leertaste, wenn ein gegnerisches Icon auf der Minimap erscheint, und zählen nebenbei Minions.',
     'Nach jedem der zwei Abschnitte beantworten Sie kurz einige Fragen.',
   ]),
+  // Phrases shown in bold in the lines above (layout only, 8.12.).
+  consentFlowEmphasis: Object.freeze(['etwa 20 Minuten', '12 kurze Clips', 'Leertaste', 'gegnerisches Icon', 'zählen nebenbei Minions']),
   consentScrollLabel: 'Aufklärungstext (scrollbar)',
   // Word for word from Thomas (1.12.).
   consentCheckbox: 'Ich habe die Erläuterungen zur Studie gelesen, bin mindestens 18 Jahre alt und bin damit einverstanden, an der genannten Studie teilzunehmen. Ich erkläre mich einverstanden, dass die im Rahmen der Studie erhobenen Daten wie beschrieben pseudonymisiert gespeichert, zu wissenschaftlichen Zwecken ausgewertet und in anonymisierter Form veröffentlicht werden. Dies umfasst ausdrücklich auch meine freiwilligen Angaben zu Sicht, Farbsehschwäche und Händigkeit sowie die beschriebene technische Verarbeitung (IP-Adresse bei GitHub Pages, Zwischenspeicher im Browser, Übermittlung per Discord oder E-Mail).',
@@ -253,7 +255,9 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
   blockHintFirst: (side) => `Abschnitt 1 von 2. In diesem Abschnitt befindet sich die Minimap im Bild unten ${side}. Es beginnt mit den zwei Übungsclips. Weiter mit der Eingabetaste.`,
   blockHintSwitch: (side) => `Abschnitt 2 von 2. Die Position der Minimap hat sich geändert. Sie befindet sich jetzt im Bild unten ${side}. Weiter mit der Eingabetaste.`,
   // Countdown overlay (SPEC §2): the number, and the task under it.
-  countdownTask: (farbe) => `Zählen Sie: ${farbe === 'blau' ? 'BLAUE' : 'ROTE'} Minions`,
+  // The colour word is tinted in the label (8.12.).
+  countdownColor: (farbe) => (farbe === 'blau' ? 'BLAUE' : 'ROTE'),
+  countdownTask: (farbe) => `Zählen Sie: ${TEXTS.countdownColor(farbe)} Minions`,
   // Focus hint before each practice clip (22.11.): clip 1 = icon, clip 2 = counting.
   practiceHint: (nr) => (nr === 1
     ? 'Übungsclip 1: Achten Sie besonders darauf, ein Champion-Icon im Sichtkreis eines Wards zu entdecken. Versuchen Sie dabei, die geforderten Minions zu zählen.'
@@ -344,7 +348,7 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
   // preference question names the minimap position, the open question must not be
   // primed by it (SPEC §2).
   // Open question: optional free text.
-  openQuestion: 'Was ist Ihnen beim Bearbeiten der Aufgaben aufgefallen? Bitte nennen Sie keine Namen oder andere persönlichen Angaben.',
+  openQuestion: 'Ist Ihnen beim Bearbeiten der Aufgaben oder an der Studie etwas aufgefallen, das Sie uns mitteilen möchten? Bitte nennen Sie keine Namen oder andere persönlichen Angaben.',
   // Preference question: required, one choice. Display order: the first two options
   // (R, L) in a per-ID order (src/logic/preference.js, logged as praef_reihenfolge),
   // "kein Unterschied" always last. The array below is the canonical order. The CSV
@@ -391,7 +395,7 @@ Betreuung: Prof. Dr. Martin Weigel, Fachbereich MNI`,
   copyResult: 'Ergebnis kopieren',
   copied: 'In die Zwischenablage kopiert.',
   copyFailed: 'Kopieren war nicht möglich. Bitte die Datei herunterladen.',
-  // TODO(Thomas): Wortlaut bestätigen (Warnung bei abgebrochener Sitzung, Knopf).
+  // Warning for an aborted session and its button, confirmed by Thomas (8.12.).
   restartWarning: 'Für diese Teilnehmer-ID gibt es eine abgebrochene Sitzung. Bitte melden Sie sich bei der Studienleitung, bevor Sie neu starten.',
   restartButton: 'Trotzdem neu starten',
   recoveryNotice: 'In diesem Browser liegen Daten einer abgebrochenen Sitzung mit dieser ID.',

@@ -2,7 +2,7 @@
 // user actions through ctx callbacks; all decisions live in src/logic/flow.js.
 import { TEXTS } from '../texts.de.js';
 import { h } from './dom.js';
-import { parseMarkup } from './markup.js';
+import { parseMarkup, emphasize } from './markup.js';
 import { repeatsLeft } from '../logic/flow.js';
 import { orderPreferenceOptions } from '../logic/preference.js';
 import { mailtoHref } from '../logic/mailto.js';
@@ -104,7 +104,8 @@ function consent(_step, ctx) {
     h('div', { class: 'consent-head' },
       h('h1', {}, TEXTS.consentTitle),
       h('span', { class: 'participant-id' }, TEXTS.participantId(ctx.participantId))),
-    h('div', { class: 'consent-flow' }, TEXTS.consentFlow.map((line) => h('p', {}, line))),
+    h('ul', { class: 'consent-flow' }, TEXTS.consentFlow.map((line) => h('li', {},
+      emphasize(line, TEXTS.consentFlowEmphasis).map((p) => (p.strong ? h('strong', {}, p.text) : p.text))))),
     h('div', {
       class: 'consent-scroll consent-text', tabindex: 0, role: 'region', 'aria-label': TEXTS.consentScrollLabel,
     }, markupBlocks(TEXTS.consentText)),
@@ -168,19 +169,25 @@ function demographics(_step, ctx) {
 }
 
 function intro(_step, ctx) {
-  return h('section', { class: 'screen' },
+  const lines = (list) => list.map((line) => h('p', {}, line));
+  // Order (SPEC §2, 1.12.): task list heading and task 1, then the still image with its
+  // text and the "Wichtig" line, then task 2, the counting rule, then the rest.
+  // Grouping (8.12.): one block per task, the rest as a list.
+  return h('section', { class: 'screen intro-screen' },
     h('h1', {}, TEXTS.introTitle),
-    // Order (SPEC §2, 1.12.): task list heading and task 1, then the still image with its
-    // text and the "Wichtig" line, then task 2, the counting rule, then the rest.
-    TEXTS.intro.slice(0, INTRO_TASK1_END).map((line) => h('p', {}, line)),
-    h('p', {}, TEXTS.tpExampleText),
-    ctx.tpExampleUrl
-      ? h('img', { class: 'tp-example', src: ctx.tpExampleUrl, alt: TEXTS.tpExampleAlt })
-      : h('p', { class: 'warning tp-example-missing', role: 'img', 'aria-label': TEXTS.tpExampleAlt }, TEXTS.tpExampleMissing),
-    h('p', { class: 'tp-important' }, TEXTS.tpImportant),
-    TEXTS.intro.slice(INTRO_TASK1_END, INTRO_TASKS_END).map((line) => h('p', {}, line)),
-    TEXTS.countingRule.map((line) => h('p', {}, line)),
-    TEXTS.intro.slice(INTRO_TASKS_END).map((line) => h('p', {}, line)),
+    lines(TEXTS.intro.slice(0, INTRO_TASK1_END - 1)),
+    h('div', { class: 'task' },
+      h('p', { class: 'task-title' }, TEXTS.intro[INTRO_TASK1_END - 1]),
+      h('div', { class: 'tp-row' },
+        ctx.tpExampleUrl
+          ? h('img', { class: 'tp-example', src: ctx.tpExampleUrl, alt: TEXTS.tpExampleAlt })
+          : h('p', { class: 'warning tp-example-missing', role: 'img', 'aria-label': TEXTS.tpExampleAlt }, TEXTS.tpExampleMissing),
+        h('p', {}, TEXTS.tpExampleText)),
+      h('p', { class: 'tp-important' }, TEXTS.tpImportant)),
+    h('div', { class: 'task' },
+      h('p', { class: 'task-title' }, TEXTS.intro[INTRO_TASKS_END - 1]),
+      lines(TEXTS.countingRule)),
+    h('ul', { class: 'intro-notes' }, TEXTS.intro.slice(INTRO_TASKS_END).map((line) => h('li', {}, line))),
     h('div', { class: 'actions' }, nextButton(() => ctx.dispatch({ type: 'NEXT' }))));
 }
 
