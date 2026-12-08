@@ -6,6 +6,7 @@ import {
 import { TEXTS } from './texts.de.js';
 import { parseParticipantId } from './logic/participant.js';
 import { parseCsv } from './logic/csv.js';
+import { isExcludedBrowser } from './logic/browser.js';
 import { validateClips } from './logic/clips.js';
 import { buildSessionPlan } from './logic/plan.js';
 import { createFlow, currentStep, transition } from './logic/flow.js';
@@ -441,8 +442,9 @@ async function start() {
   // because ES modules never load there.
 
   // presentationTime is checked on the first frame of the first practice clip
-  // (flow.js); here only the API itself.
-  if (!hasVideoFrameCallback()) {
+  // (flow.js); here only the API itself and browsers that failed the timing
+  // validation.
+  if (!hasVideoFrameCallback() || isExcludedBrowser(navigator.userAgent)) {
     showError(TEXTS.errorBrowser);
     return;
   }
